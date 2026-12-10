@@ -1,0 +1,2332 @@
+{
+  "fixture": "sandbox_2",
+  "tables": {
+    "projects": [
+      {
+        "project_id": "PRJ-SBX-2",
+        "entity_or_division_id": "ENT-SBX-01",
+        "project_name": "Sandbox-2 Community Hall & Library (G+1)",
+        "client_name": "Sandbox Municipal Corporation",
+        "client_category": "GOVT_PSU",
+        "contract_value": "25000000.00",
+        "start_date": "2026-03-02",
+        "planned_duration_days": 420,
+        "budget_at_completion": "22000000.00",
+        "client_payment_credit_days": 60,
+        "client_advance_recovery_pct": "10",
+        "defect_liability_period_months": 24,
+        "tds_pct": "2",
+        "gst_tds_pct": "2",
+        "bocw_cess_pct": "1"
+      }
+    ],
+    "user_project_assignments": [
+      {
+        "user_id": "43bab646-4277-50dc-adc6-ac2a24c79948",
+        "project_id": "PRJ-SBX-2"
+      },
+      {
+        "user_id": "18a33f79-a3ed-53e6-ba09-25a6d40d3b4d",
+        "project_id": "PRJ-SBX-2"
+      },
+      {
+        "user_id": "b115efd6-20b5-5b73-a79b-925ab4cbcafc",
+        "project_id": "PRJ-SBX-2"
+      },
+      {
+        "user_id": "03b42974-1c71-57c5-9447-309504fb6a8b",
+        "project_id": "PRJ-SBX-2"
+      },
+      {
+        "user_id": "af80db8e-c9e3-56af-a341-1c4ff2104915",
+        "project_id": "PRJ-SBX-2"
+      }
+    ],
+    "master_boq": [
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "EW-EXC-01",
+        "item_description": "Earthwork excavation in foundations, all soils",
+        "unit": "CUM",
+        "contracted_qty": "850",
+        "unit_rate": "265.00",
+        "gst_slab": "18",
+        "retention_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "EW-BKF-01",
+        "item_description": "Backfilling with excavated earth, compacted",
+        "unit": "CUM",
+        "contracted_qty": "420",
+        "unit_rate": "150.00",
+        "gst_slab": "18",
+        "retention_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "PCC-M10-01",
+        "item_description": "PCC M10 below foundations",
+        "unit": "CUM",
+        "contracted_qty": "70",
+        "unit_rate": "5400.00",
+        "gst_slab": "18",
+        "retention_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "RCC-FTG-M25",
+        "item_description": "RCC M25 in footings, excl. steel",
+        "unit": "CUM",
+        "contracted_qty": "160",
+        "unit_rate": "7200.00",
+        "gst_slab": "18",
+        "retention_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "RCC-PLB-M25",
+        "item_description": "RCC M25 in plinth beams, excl. steel",
+        "unit": "CUM",
+        "contracted_qty": "45",
+        "unit_rate": "7700.00",
+        "gst_slab": "18",
+        "retention_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "RCC-COL-M25",
+        "item_description": "RCC M25 in columns, excl. steel",
+        "unit": "CUM",
+        "contracted_qty": "85",
+        "unit_rate": "8400.00",
+        "gst_slab": "18",
+        "retention_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "RCC-BEM-M25",
+        "item_description": "RCC M25 in beams, excl. steel",
+        "unit": "CUM",
+        "contracted_qty": "110",
+        "unit_rate": "8100.00",
+        "gst_slab": "18",
+        "retention_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "RCC-SLB-M25",
+        "item_description": "RCC M25 in slabs, excl. steel",
+        "unit": "CUM",
+        "contracted_qty": "260",
+        "unit_rate": "7900.00",
+        "gst_slab": "18",
+        "retention_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "RCC-STR-M25",
+        "item_description": "RCC M25 in staircase",
+        "unit": "CUM",
+        "contracted_qty": "20",
+        "unit_rate": "8700.00",
+        "gst_slab": "18",
+        "retention_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "SHT-ALL-01",
+        "item_description": "Centering and shuttering for all RCC members",
+        "unit": "SQM",
+        "contracted_qty": "3900",
+        "unit_rate": "480.00",
+        "gst_slab": "18",
+        "retention_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "STL-FE500D",
+        "item_description": "Fe500D TMT reinforcement incl. binding wire",
+        "unit": "TON",
+        "contracted_qty": "62",
+        "unit_rate": "76000.00",
+        "gst_slab": "18",
+        "retention_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "MAS-BRK-230",
+        "item_description": "Burnt clay brick masonry 230 mm in CM 1:6",
+        "unit": "CUM",
+        "contracted_qty": "420",
+        "unit_rate": "6300.00",
+        "gst_slab": "18",
+        "retention_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "MAS-BRK-115",
+        "item_description": "Half-brick partitions 115 mm in CM 1:4",
+        "unit": "SQM",
+        "contracted_qty": "650",
+        "unit_rate": "720.00",
+        "gst_slab": "18",
+        "retention_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "PLS-EXT-CM",
+        "item_description": "Cement plaster 20 mm external, CM 1:4",
+        "unit": "SQM",
+        "contracted_qty": "2200",
+        "unit_rate": "340.00",
+        "gst_slab": "18",
+        "retention_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "PLS-INT-CM",
+        "item_description": "Cement plaster 12 mm internal, CM 1:6",
+        "unit": "SQM",
+        "contracted_qty": "5600",
+        "unit_rate": "245.00",
+        "gst_slab": "18",
+        "retention_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "FLR-VIT-01",
+        "item_description": "Vitrified tile flooring 600x600",
+        "unit": "SQM",
+        "contracted_qty": "1350",
+        "unit_rate": "1380.00",
+        "gst_slab": "18",
+        "retention_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "FLR-IPS-01",
+        "item_description": "IPS 40 mm flooring base",
+        "unit": "SQM",
+        "contracted_qty": "1350",
+        "unit_rate": "500.00",
+        "gst_slab": "18",
+        "retention_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "WPF-TRC-01",
+        "item_description": "Terrace waterproofing with brickbat coba",
+        "unit": "SQM",
+        "contracted_qty": "640",
+        "unit_rate": "1150.00",
+        "gst_slab": "18",
+        "retention_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "PNT-INT-01",
+        "item_description": "Interior acrylic emulsion, two coats",
+        "unit": "SQM",
+        "contracted_qty": "6800",
+        "unit_rate": "150.00",
+        "gst_slab": "18",
+        "retention_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "PNT-EXT-01",
+        "item_description": "Exterior weatherproof paint, two coats",
+        "unit": "SQM",
+        "contracted_qty": "2200",
+        "unit_rate": "190.00",
+        "gst_slab": "18",
+        "retention_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "DRW-STL-01",
+        "item_description": "Steel windows with glazing",
+        "unit": "SQM",
+        "contracted_qty": "260",
+        "unit_rate": "4800.00",
+        "gst_slab": "18",
+        "retention_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "PLB-INT-01",
+        "item_description": "Internal plumbing and sanitary per toilet block",
+        "unit": "NOS",
+        "contracted_qty": "6",
+        "unit_rate": "82000.00",
+        "gst_slab": "18",
+        "retention_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "PS-ELEC-EXT",
+        "item_description": "Provisional sum: external electrification and DG set",
+        "unit": "LS",
+        "contracted_qty": "1",
+        "unit_rate": "732250.00",
+        "gst_slab": "18",
+        "retention_pct": "5",
+        "rate_analysis_recipe_id": null
+      }
+    ],
+    "custom_sections": [
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H",
+        "section_name": "COMM-HALL",
+        "parent_section_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FDN",
+        "section_name": "COMM-HALL-FOUNDATION",
+        "parent_section_id": "SEC-H"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-GF",
+        "section_name": "COMM-HALL-GF",
+        "parent_section_id": "SEC-H"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FF",
+        "section_name": "COMM-HALL-FF",
+        "parent_section_id": "SEC-H"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-TER",
+        "section_name": "COMM-HALL-TERRACE",
+        "parent_section_id": "SEC-H"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-EXT",
+        "section_name": "EXT-WORKS",
+        "parent_section_id": null
+      }
+    ],
+    "section_boq_allocations": [
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FDN",
+        "boq_item_code": "EW-EXC-01",
+        "section_allocated_qty_ceiling": "850"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FDN",
+        "boq_item_code": "EW-BKF-01",
+        "section_allocated_qty_ceiling": "420"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FDN",
+        "boq_item_code": "PCC-M10-01",
+        "section_allocated_qty_ceiling": "70"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FDN",
+        "boq_item_code": "RCC-FTG-M25",
+        "section_allocated_qty_ceiling": "160"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FDN",
+        "boq_item_code": "RCC-PLB-M25",
+        "section_allocated_qty_ceiling": "45"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-GF",
+        "boq_item_code": "RCC-COL-M25",
+        "section_allocated_qty_ceiling": "42.500"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FF",
+        "boq_item_code": "RCC-COL-M25",
+        "section_allocated_qty_ceiling": "42.500"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-GF",
+        "boq_item_code": "RCC-BEM-M25",
+        "section_allocated_qty_ceiling": "55.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FF",
+        "boq_item_code": "RCC-BEM-M25",
+        "section_allocated_qty_ceiling": "55.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-GF",
+        "boq_item_code": "RCC-SLB-M25",
+        "section_allocated_qty_ceiling": "130.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FF",
+        "boq_item_code": "RCC-SLB-M25",
+        "section_allocated_qty_ceiling": "130.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-GF",
+        "boq_item_code": "RCC-STR-M25",
+        "section_allocated_qty_ceiling": "10.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FF",
+        "boq_item_code": "RCC-STR-M25",
+        "section_allocated_qty_ceiling": "10.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FDN",
+        "boq_item_code": "SHT-ALL-01",
+        "section_allocated_qty_ceiling": "1300.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-GF",
+        "boq_item_code": "SHT-ALL-01",
+        "section_allocated_qty_ceiling": "1300.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FF",
+        "boq_item_code": "SHT-ALL-01",
+        "section_allocated_qty_ceiling": "1300.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FDN",
+        "boq_item_code": "STL-FE500D",
+        "section_allocated_qty_ceiling": "20.666"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-GF",
+        "boq_item_code": "STL-FE500D",
+        "section_allocated_qty_ceiling": "20.666"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FF",
+        "boq_item_code": "STL-FE500D",
+        "section_allocated_qty_ceiling": "20.668"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-GF",
+        "boq_item_code": "MAS-BRK-230",
+        "section_allocated_qty_ceiling": "210.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FF",
+        "boq_item_code": "MAS-BRK-230",
+        "section_allocated_qty_ceiling": "210.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-GF",
+        "boq_item_code": "MAS-BRK-115",
+        "section_allocated_qty_ceiling": "325.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FF",
+        "boq_item_code": "MAS-BRK-115",
+        "section_allocated_qty_ceiling": "325.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-GF",
+        "boq_item_code": "PLS-EXT-CM",
+        "section_allocated_qty_ceiling": "1100.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FF",
+        "boq_item_code": "PLS-EXT-CM",
+        "section_allocated_qty_ceiling": "1100.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-GF",
+        "boq_item_code": "PLS-INT-CM",
+        "section_allocated_qty_ceiling": "2800.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FF",
+        "boq_item_code": "PLS-INT-CM",
+        "section_allocated_qty_ceiling": "2800.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-GF",
+        "boq_item_code": "FLR-VIT-01",
+        "section_allocated_qty_ceiling": "675.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FF",
+        "boq_item_code": "FLR-VIT-01",
+        "section_allocated_qty_ceiling": "675.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-GF",
+        "boq_item_code": "FLR-IPS-01",
+        "section_allocated_qty_ceiling": "675.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FF",
+        "boq_item_code": "FLR-IPS-01",
+        "section_allocated_qty_ceiling": "675.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-TER",
+        "boq_item_code": "WPF-TRC-01",
+        "section_allocated_qty_ceiling": "640"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-GF",
+        "boq_item_code": "PNT-INT-01",
+        "section_allocated_qty_ceiling": "3400.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FF",
+        "boq_item_code": "PNT-INT-01",
+        "section_allocated_qty_ceiling": "3400.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-GF",
+        "boq_item_code": "PNT-EXT-01",
+        "section_allocated_qty_ceiling": "1100.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FF",
+        "boq_item_code": "PNT-EXT-01",
+        "section_allocated_qty_ceiling": "1100.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-GF",
+        "boq_item_code": "DRW-STL-01",
+        "section_allocated_qty_ceiling": "130.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FF",
+        "boq_item_code": "DRW-STL-01",
+        "section_allocated_qty_ceiling": "130.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-GF",
+        "boq_item_code": "PLB-INT-01",
+        "section_allocated_qty_ceiling": "3"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FF",
+        "boq_item_code": "PLB-INT-01",
+        "section_allocated_qty_ceiling": "3"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-EXT",
+        "boq_item_code": "PS-ELEC-EXT",
+        "section_allocated_qty_ceiling": "1"
+      }
+    ],
+    "wbs_activities": [
+      {
+        "project_id": "PRJ-SBX-2",
+        "wbs_code": "WBS-H-FDN-EWK",
+        "activity_name": "COMM-HALL-FOUNDATION: Earthwork, anti-termite & PCC",
+        "section_id": "SEC-H-FDN",
+        "boq_item_code": "PCC-M10-01",
+        "planned_start_date": "2026-03-02",
+        "planned_end_date": "2026-03-31",
+        "planned_value_curve": "586300.00"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "wbs_code": "WBS-H-FDN-STR",
+        "activity_name": "COMM-HALL-FOUNDATION: RCC structure (concrete, formwork, reinforcement)",
+        "section_id": "SEC-H-FDN",
+        "boq_item_code": "STL-FE500D",
+        "planned_start_date": "2026-04-01",
+        "planned_end_date": "2026-05-15",
+        "planned_value_curve": "3249942.08"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "wbs_code": "WBS-H-GF-STR",
+        "activity_name": "COMM-HALL-GF: RCC structure (concrete, formwork, reinforcement)",
+        "section_id": "SEC-H-GF",
+        "boq_item_code": "STL-FE500D",
+        "planned_start_date": "2026-05-23",
+        "planned_end_date": "2026-06-26",
+        "planned_value_curve": "3617782.08"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "wbs_code": "WBS-H-GF-MAS",
+        "activity_name": "COMM-HALL-GF: Masonry",
+        "section_id": "SEC-H-GF",
+        "boq_item_code": "MAS-BRK-230",
+        "planned_start_date": "2026-07-11",
+        "planned_end_date": "2026-08-09",
+        "planned_value_curve": "1370160.00"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "wbs_code": "WBS-H-GF-MEP",
+        "activity_name": "COMM-HALL-GF: Doors, windows, plumbing & electrical",
+        "section_id": "SEC-H-GF",
+        "boq_item_code": "DRW-STL-01",
+        "planned_start_date": "2026-07-21",
+        "planned_end_date": "2026-08-29",
+        "planned_value_curve": "765600.00"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "wbs_code": "WBS-H-GF-FIN",
+        "activity_name": "COMM-HALL-GF: Plaster, flooring, waterproofing & painting",
+        "section_id": "SEC-H-GF",
+        "boq_item_code": "FLR-VIT-01",
+        "planned_start_date": "2026-08-10",
+        "planned_end_date": "2026-09-23",
+        "planned_value_curve": "2682240.00"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "wbs_code": "WBS-H-FF-STR",
+        "activity_name": "COMM-HALL-FF: RCC structure (concrete, formwork, reinforcement)",
+        "section_id": "SEC-H-FF",
+        "boq_item_code": "STL-FE500D",
+        "planned_start_date": "2026-07-04",
+        "planned_end_date": "2026-08-07",
+        "planned_value_curve": "3617915.84"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "wbs_code": "WBS-H-FF-MAS",
+        "activity_name": "COMM-HALL-FF: Masonry",
+        "section_id": "SEC-H-FF",
+        "boq_item_code": "MAS-BRK-230",
+        "planned_start_date": "2026-08-22",
+        "planned_end_date": "2026-09-20",
+        "planned_value_curve": "1370160.00"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "wbs_code": "WBS-H-FF-MEP",
+        "activity_name": "COMM-HALL-FF: Doors, windows, plumbing & electrical",
+        "section_id": "SEC-H-FF",
+        "boq_item_code": "DRW-STL-01",
+        "planned_start_date": "2026-09-01",
+        "planned_end_date": "2026-10-10",
+        "planned_value_curve": "765600.00"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "wbs_code": "WBS-H-FF-FIN",
+        "activity_name": "COMM-HALL-FF: Plaster, flooring, waterproofing & painting",
+        "section_id": "SEC-H-FF",
+        "boq_item_code": "FLR-VIT-01",
+        "planned_start_date": "2026-09-21",
+        "planned_end_date": "2026-11-04",
+        "planned_value_curve": "2682240.00"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "wbs_code": "WBS-H-TER-FIN",
+        "activity_name": "COMM-HALL-TERRACE: Plaster, flooring, waterproofing & painting",
+        "section_id": "SEC-H-TER",
+        "boq_item_code": "WPF-TRC-01",
+        "planned_start_date": "2026-08-08",
+        "planned_end_date": "2026-09-21",
+        "planned_value_curve": "647680.00"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "wbs_code": "WBS-EXT-SUS",
+        "activity_name": "EXT-WORKS: Sustainability & provisional works",
+        "section_id": "SEC-EXT",
+        "boq_item_code": "PS-ELEC-EXT",
+        "planned_start_date": "2026-08-08",
+        "planned_end_date": "2026-09-06",
+        "planned_value_curve": "644380.00"
+      }
+    ],
+    "wbs_dependencies": [
+      {
+        "project_id": "PRJ-SBX-2",
+        "wbs_code": "WBS-H-FDN-STR",
+        "predecessor_wbs_code": "WBS-H-FDN-EWK",
+        "dependency_type": "FS",
+        "lag_days": 0
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "wbs_code": "WBS-H-GF-STR",
+        "predecessor_wbs_code": "WBS-H-FDN-STR",
+        "dependency_type": "FS",
+        "lag_days": 7
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "wbs_code": "WBS-H-GF-MAS",
+        "predecessor_wbs_code": "WBS-H-GF-STR",
+        "dependency_type": "FS",
+        "lag_days": 14
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "wbs_code": "WBS-H-GF-MEP",
+        "predecessor_wbs_code": "WBS-H-GF-MAS",
+        "dependency_type": "SS",
+        "lag_days": 10
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "wbs_code": "WBS-H-GF-FIN",
+        "predecessor_wbs_code": "WBS-H-GF-MAS",
+        "dependency_type": "FS",
+        "lag_days": 0
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "wbs_code": "WBS-H-GF-FIN",
+        "predecessor_wbs_code": "WBS-H-GF-MEP",
+        "dependency_type": "FF",
+        "lag_days": 5
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "wbs_code": "WBS-H-FF-STR",
+        "predecessor_wbs_code": "WBS-H-GF-STR",
+        "dependency_type": "FS",
+        "lag_days": 7
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "wbs_code": "WBS-H-FF-MAS",
+        "predecessor_wbs_code": "WBS-H-FF-STR",
+        "dependency_type": "FS",
+        "lag_days": 14
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "wbs_code": "WBS-H-FF-MEP",
+        "predecessor_wbs_code": "WBS-H-FF-MAS",
+        "dependency_type": "SS",
+        "lag_days": 10
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "wbs_code": "WBS-H-FF-FIN",
+        "predecessor_wbs_code": "WBS-H-FF-MAS",
+        "dependency_type": "FS",
+        "lag_days": 0
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "wbs_code": "WBS-H-FF-FIN",
+        "predecessor_wbs_code": "WBS-H-FF-MEP",
+        "dependency_type": "FF",
+        "lag_days": 5
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "wbs_code": "WBS-H-TER-FIN",
+        "predecessor_wbs_code": "WBS-H-FF-STR",
+        "dependency_type": "FS",
+        "lag_days": 0
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "wbs_code": "WBS-EXT-SUS",
+        "predecessor_wbs_code": "WBS-H-FF-STR",
+        "dependency_type": "FS",
+        "lag_days": 0
+      }
+    ],
+    "materials": [
+      {
+        "project_id": "PRJ-SBX-2",
+        "material_code": "M-OPC53",
+        "material_name": "OPC 53 grade cement (50 kg bags)",
+        "base_material_unit": "BAGS",
+        "total_project_estimated_qty": "7204.668",
+        "unit_purchase_price": "390.00",
+        "criticality_priority_flag": "HIGH",
+        "ordering_cost_per_po": "1500.00",
+        "holding_cost_per_unit_period": null,
+        "carrying_cost_pct": "18",
+        "min_order_qty_moq": "100",
+        "site_storage_capacity_limit": "1500",
+        "avg_lead_time_days": "3",
+        "max_lead_time_days": "6",
+        "planned_avg_daily_consumption": "17.154",
+        "max_daily_consumption": "27.446",
+        "safety_stock_days": "7"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "material_code": "M-FE500D",
+        "material_name": "Fe500D TMT reinforcement bars",
+        "base_material_unit": "TON",
+        "total_project_estimated_qty": "63.860",
+        "unit_purchase_price": "61800.00",
+        "criticality_priority_flag": "HIGH",
+        "ordering_cost_per_po": "2500.00",
+        "holding_cost_per_unit_period": null,
+        "carrying_cost_pct": "15",
+        "min_order_qty_moq": "5",
+        "site_storage_capacity_limit": "40",
+        "avg_lead_time_days": "7",
+        "max_lead_time_days": "14",
+        "planned_avg_daily_consumption": "0.152",
+        "max_daily_consumption": "0.243",
+        "safety_stock_days": "10"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "material_code": "M-MSAND",
+        "material_name": "Manufactured sand (M-sand)",
+        "base_material_unit": "CUM",
+        "total_project_estimated_qty": "638.400",
+        "unit_purchase_price": "1700.00",
+        "criticality_priority_flag": "MEDIUM",
+        "ordering_cost_per_po": "800.00",
+        "holding_cost_per_unit_period": null,
+        "carrying_cost_pct": "18",
+        "min_order_qty_moq": "6",
+        "site_storage_capacity_limit": "80",
+        "avg_lead_time_days": "2",
+        "max_lead_time_days": "5",
+        "planned_avg_daily_consumption": "1.520",
+        "max_daily_consumption": "2.432",
+        "safety_stock_days": "5"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "material_code": "M-AGG20",
+        "material_name": "20 mm crushed stone aggregate",
+        "base_material_unit": "CUM",
+        "total_project_estimated_qty": "718.463",
+        "unit_purchase_price": "1550.00",
+        "criticality_priority_flag": "MEDIUM",
+        "ordering_cost_per_po": "800.00",
+        "holding_cost_per_unit_period": null,
+        "carrying_cost_pct": "18",
+        "min_order_qty_moq": "6",
+        "site_storage_capacity_limit": "80",
+        "avg_lead_time_days": "2",
+        "max_lead_time_days": "4",
+        "planned_avg_daily_consumption": "1.711",
+        "max_daily_consumption": "2.738",
+        "safety_stock_days": "5"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "material_code": "M-HSD",
+        "material_name": "High-speed diesel (HSD)",
+        "base_material_unit": "LITERS",
+        "total_project_estimated_qty": "510.000",
+        "unit_purchase_price": "91.80",
+        "criticality_priority_flag": "HIGH",
+        "ordering_cost_per_po": "300.00",
+        "holding_cost_per_unit_period": null,
+        "carrying_cost_pct": "12",
+        "min_order_qty_moq": "500",
+        "site_storage_capacity_limit": "2000",
+        "avg_lead_time_days": "1",
+        "max_lead_time_days": "2",
+        "planned_avg_daily_consumption": "1.214",
+        "max_daily_consumption": "1.942",
+        "safety_stock_days": "3"
+      }
+    ],
+    "material_unit_conversions": [
+      {
+        "project_id": "PRJ-SBX-2",
+        "material_code": "M-OPC53",
+        "from_unit": "BAGS",
+        "unit_conversion_factor": "1"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "material_code": "M-OPC53",
+        "from_unit": "MT",
+        "unit_conversion_factor": "20"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "material_code": "M-OPC53",
+        "from_unit": "KG",
+        "unit_conversion_factor": "0.02"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "material_code": "M-FE500D",
+        "from_unit": "TON",
+        "unit_conversion_factor": "1"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "material_code": "M-FE500D",
+        "from_unit": "KG",
+        "unit_conversion_factor": "0.001"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "material_code": "M-FE500D",
+        "from_unit": "MT",
+        "unit_conversion_factor": "1"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "material_code": "M-MSAND",
+        "from_unit": "CUM",
+        "unit_conversion_factor": "1"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "material_code": "M-MSAND",
+        "from_unit": "BRASS",
+        "unit_conversion_factor": "2.831685"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "material_code": "M-AGG20",
+        "from_unit": "CUM",
+        "unit_conversion_factor": "1"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "material_code": "M-AGG20",
+        "from_unit": "BRASS",
+        "unit_conversion_factor": "2.831685"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "material_code": "M-HSD",
+        "from_unit": "LITERS",
+        "unit_conversion_factor": "1"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "material_code": "M-HSD",
+        "from_unit": "KL",
+        "unit_conversion_factor": "1000"
+      }
+    ],
+    "material_consumption_norms": [
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "RCC-FTG-M25",
+        "material_code": "M-OPC53",
+        "theoretical_qty_per_unit_work": "7.6",
+        "allowable_wastage_pct": "2",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "RCC-FTG-M25",
+        "material_code": "M-MSAND",
+        "theoretical_qty_per_unit_work": "0.42",
+        "allowable_wastage_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "RCC-FTG-M25",
+        "material_code": "M-AGG20",
+        "theoretical_qty_per_unit_work": "0.84",
+        "allowable_wastage_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "RCC-PLB-M25",
+        "material_code": "M-OPC53",
+        "theoretical_qty_per_unit_work": "7.6",
+        "allowable_wastage_pct": "2",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "RCC-PLB-M25",
+        "material_code": "M-MSAND",
+        "theoretical_qty_per_unit_work": "0.42",
+        "allowable_wastage_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "RCC-PLB-M25",
+        "material_code": "M-AGG20",
+        "theoretical_qty_per_unit_work": "0.84",
+        "allowable_wastage_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "RCC-COL-M25",
+        "material_code": "M-OPC53",
+        "theoretical_qty_per_unit_work": "7.6",
+        "allowable_wastage_pct": "2",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "RCC-COL-M25",
+        "material_code": "M-MSAND",
+        "theoretical_qty_per_unit_work": "0.42",
+        "allowable_wastage_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "RCC-COL-M25",
+        "material_code": "M-AGG20",
+        "theoretical_qty_per_unit_work": "0.84",
+        "allowable_wastage_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "RCC-BEM-M25",
+        "material_code": "M-OPC53",
+        "theoretical_qty_per_unit_work": "7.6",
+        "allowable_wastage_pct": "2",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "RCC-BEM-M25",
+        "material_code": "M-MSAND",
+        "theoretical_qty_per_unit_work": "0.42",
+        "allowable_wastage_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "RCC-BEM-M25",
+        "material_code": "M-AGG20",
+        "theoretical_qty_per_unit_work": "0.84",
+        "allowable_wastage_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "RCC-SLB-M25",
+        "material_code": "M-OPC53",
+        "theoretical_qty_per_unit_work": "7.6",
+        "allowable_wastage_pct": "2",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "RCC-SLB-M25",
+        "material_code": "M-MSAND",
+        "theoretical_qty_per_unit_work": "0.42",
+        "allowable_wastage_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "RCC-SLB-M25",
+        "material_code": "M-AGG20",
+        "theoretical_qty_per_unit_work": "0.84",
+        "allowable_wastage_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "RCC-STR-M25",
+        "material_code": "M-OPC53",
+        "theoretical_qty_per_unit_work": "7.6",
+        "allowable_wastage_pct": "2",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "RCC-STR-M25",
+        "material_code": "M-MSAND",
+        "theoretical_qty_per_unit_work": "0.42",
+        "allowable_wastage_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "RCC-STR-M25",
+        "material_code": "M-AGG20",
+        "theoretical_qty_per_unit_work": "0.84",
+        "allowable_wastage_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "PCC-M10-01",
+        "material_code": "M-OPC53",
+        "theoretical_qty_per_unit_work": "4.4",
+        "allowable_wastage_pct": "2",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "PCC-M10-01",
+        "material_code": "M-MSAND",
+        "theoretical_qty_per_unit_work": "0.47",
+        "allowable_wastage_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "PCC-M10-01",
+        "material_code": "M-AGG20",
+        "theoretical_qty_per_unit_work": "0.94",
+        "allowable_wastage_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "STL-FE500D",
+        "material_code": "M-FE500D",
+        "theoretical_qty_per_unit_work": "1",
+        "allowable_wastage_pct": "3",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "MAS-BRK-230",
+        "material_code": "M-OPC53",
+        "theoretical_qty_per_unit_work": "1.25",
+        "allowable_wastage_pct": "2",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "MAS-BRK-230",
+        "material_code": "M-MSAND",
+        "theoretical_qty_per_unit_work": "0.28",
+        "allowable_wastage_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "MAS-BRK-115",
+        "material_code": "M-OPC53",
+        "theoretical_qty_per_unit_work": "0.15",
+        "allowable_wastage_pct": "2",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "MAS-BRK-115",
+        "material_code": "M-MSAND",
+        "theoretical_qty_per_unit_work": "0.032",
+        "allowable_wastage_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "PLS-EXT-CM",
+        "material_code": "M-OPC53",
+        "theoretical_qty_per_unit_work": "0.13",
+        "allowable_wastage_pct": "2",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "PLS-EXT-CM",
+        "material_code": "M-MSAND",
+        "theoretical_qty_per_unit_work": "0.022",
+        "allowable_wastage_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "PLS-INT-CM",
+        "material_code": "M-OPC53",
+        "theoretical_qty_per_unit_work": "0.06",
+        "allowable_wastage_pct": "2",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "PLS-INT-CM",
+        "material_code": "M-MSAND",
+        "theoretical_qty_per_unit_work": "0.014",
+        "allowable_wastage_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "FLR-IPS-01",
+        "material_code": "M-OPC53",
+        "theoretical_qty_per_unit_work": "0.254",
+        "allowable_wastage_pct": "2",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "FLR-IPS-01",
+        "material_code": "M-MSAND",
+        "theoretical_qty_per_unit_work": "0.018",
+        "allowable_wastage_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "FLR-IPS-01",
+        "material_code": "M-AGG20",
+        "theoretical_qty_per_unit_work": "0.035",
+        "allowable_wastage_pct": "5",
+        "rate_analysis_recipe_id": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "EW-EXC-01",
+        "material_code": "M-HSD",
+        "theoretical_qty_per_unit_work": "0.6",
+        "allowable_wastage_pct": "0",
+        "rate_analysis_recipe_id": null
+      }
+    ],
+    "purchase_orders": [
+      {
+        "project_id": "PRJ-SBX-2",
+        "po_number": "PO-SBX2-007",
+        "po_date": "2026-10-05",
+        "vendor_id": "V-001"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "po_number": "PO-SBX2-008",
+        "po_date": "2026-10-08",
+        "vendor_id": "V-002"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "po_number": "PO-SBX2-009",
+        "po_date": "2026-10-06",
+        "vendor_id": "V-003"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "po_number": "PO-SBX2-010",
+        "po_date": "2026-10-01",
+        "vendor_id": "V-005"
+      }
+    ],
+    "purchase_order_lines": [
+      {
+        "project_id": "PRJ-SBX-2",
+        "po_number": "PO-SBX2-007",
+        "material_code": "M-OPC53",
+        "po_qty": "800",
+        "po_unit_rate": "390.00"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "po_number": "PO-SBX2-008",
+        "material_code": "M-FE500D",
+        "po_qty": "20",
+        "po_unit_rate": "61800.00"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "po_number": "PO-SBX2-009",
+        "material_code": "M-MSAND",
+        "po_qty": "40",
+        "po_unit_rate": "1700.00"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "po_number": "PO-SBX2-009",
+        "material_code": "M-AGG20",
+        "po_qty": "60",
+        "po_unit_rate": "1550.00"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "po_number": "PO-SBX2-010",
+        "material_code": "M-HSD",
+        "po_qty": "1500",
+        "po_unit_rate": "91.80"
+      }
+    ],
+    "project_subcontractors": [
+      {
+        "project_id": "PRJ-SBX-2",
+        "subcontractor_id": "SC-01",
+        "advance_recovery_pct": "10"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "subcontractor_id": "SC-02",
+        "advance_recovery_pct": "10"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "subcontractor_id": "SC-03",
+        "advance_recovery_pct": "10"
+      }
+    ],
+    "subcontractor_work_rates": [
+      {
+        "project_id": "PRJ-SBX-2",
+        "subcontractor_id": "SC-01",
+        "boq_item_code": "SHT-ALL-01",
+        "piece_rate": "300.00"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "subcontractor_id": "SC-02",
+        "boq_item_code": "STL-FE500D",
+        "piece_rate": "9000.00"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "subcontractor_id": "SC-03",
+        "boq_item_code": "MAS-BRK-230",
+        "piece_rate": "1500.00"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "subcontractor_id": "SC-03",
+        "boq_item_code": "MAS-BRK-115",
+        "piece_rate": "200.00"
+      }
+    ],
+    "cutover_project_baseline": [
+      {
+        "project_id": "PRJ-SBX-2",
+        "cutover_date": "2026-09-30",
+        "opening_billed_amount": "10248782.00",
+        "opening_actual_cost_spent": "10343290.52",
+        "opening_locked_retention": "512439.10",
+        "opening_client_advance_balance": "1475121.80"
+      }
+    ],
+    "cutover_section_boq_baseline": [
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FDN",
+        "boq_item_code": "EW-EXC-01",
+        "opening_executed_qty": "850.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FDN",
+        "boq_item_code": "EW-BKF-01",
+        "opening_executed_qty": "420.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FDN",
+        "boq_item_code": "PCC-M10-01",
+        "opening_executed_qty": "70.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FDN",
+        "boq_item_code": "RCC-FTG-M25",
+        "opening_executed_qty": "160.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FDN",
+        "boq_item_code": "RCC-PLB-M25",
+        "opening_executed_qty": "45.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-GF",
+        "boq_item_code": "RCC-COL-M25",
+        "opening_executed_qty": "42.500"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FF",
+        "boq_item_code": "RCC-COL-M25",
+        "opening_executed_qty": "25.500"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-GF",
+        "boq_item_code": "RCC-BEM-M25",
+        "opening_executed_qty": "55.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FF",
+        "boq_item_code": "RCC-BEM-M25",
+        "opening_executed_qty": "33.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-GF",
+        "boq_item_code": "RCC-SLB-M25",
+        "opening_executed_qty": "130.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FF",
+        "boq_item_code": "RCC-SLB-M25",
+        "opening_executed_qty": "78.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-GF",
+        "boq_item_code": "RCC-STR-M25",
+        "opening_executed_qty": "10.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FF",
+        "boq_item_code": "RCC-STR-M25",
+        "opening_executed_qty": "6.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FDN",
+        "boq_item_code": "SHT-ALL-01",
+        "opening_executed_qty": "1300.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-GF",
+        "boq_item_code": "SHT-ALL-01",
+        "opening_executed_qty": "1300.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FF",
+        "boq_item_code": "SHT-ALL-01",
+        "opening_executed_qty": "780.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FDN",
+        "boq_item_code": "STL-FE500D",
+        "opening_executed_qty": "20.666"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-GF",
+        "boq_item_code": "STL-FE500D",
+        "opening_executed_qty": "20.666"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-FF",
+        "boq_item_code": "STL-FE500D",
+        "opening_executed_qty": "12.400"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-GF",
+        "boq_item_code": "MAS-BRK-230",
+        "opening_executed_qty": "147.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "section_id": "SEC-H-GF",
+        "boq_item_code": "MAS-BRK-115",
+        "opening_executed_qty": "227.500"
+      }
+    ],
+    "cutover_material_baseline": [
+      {
+        "project_id": "PRJ-SBX-2",
+        "material_code": "M-OPC53",
+        "opening_stock_qty": "420"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "material_code": "M-FE500D",
+        "opening_stock_qty": "6.250"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "material_code": "M-MSAND",
+        "opening_stock_qty": "22.500"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "material_code": "M-AGG20",
+        "opening_stock_qty": "35.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "material_code": "M-HSD",
+        "opening_stock_qty": "640"
+      }
+    ],
+    "cutover_subcontractor_baseline": [
+      {
+        "project_id": "PRJ-SBX-2",
+        "subcontractor_id": "SC-01",
+        "opening_subcontractor_advance": "75000.00"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "subcontractor_id": "SC-02",
+        "opening_subcontractor_advance": "50000.00"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "subcontractor_id": "SC-03",
+        "opening_subcontractor_advance": "40000.00"
+      }
+    ],
+    "work_done_staging": [
+      {
+        "staging_id": "ad510881-edfc-51ed-b8a5-afa3fbcbc5df",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "03b42974-1c71-57c5-9447-309504fb6a8b",
+        "section_name": "comm hall FF slab",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "boq_item_code": "RCC-SLB-M25",
+        "entry_type": "ADD",
+        "subcontractor_id": null,
+        "pour_batch_id": "5c98e4a7-4430-558d-913e-0530da021e7f",
+        "length_m": "18.000",
+        "breadth_m": "12.000",
+        "depth_or_height_m": "0.150",
+        "count_or_raw_qty": "1",
+        "unit": "CUM",
+        "live_photo_proof": "site-proof/PRJ-SBX-2/ad510881-edfc-51ed-b8a5-afa3fbcbc5df.jpg",
+        "gps_coords": "16.505736,80.647699",
+        "timestamp": "2026-10-07T19:00:00+05:30",
+        "entry_confirmation_status": "CONFIRMED"
+      },
+      {
+        "staging_id": "72de105e-1f9b-5601-8de0-6abfb44c600b",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "03b42974-1c71-57c5-9447-309504fb6a8b",
+        "section_name": "hall gf brick wall",
+        "section_id": "SEC-H-GF",
+        "wbs_code": "WBS-H-GF-MAS",
+        "boq_item_code": "MAS-BRK-230",
+        "entry_type": "ADD",
+        "subcontractor_id": "SC-03",
+        "pour_batch_id": null,
+        "length_m": "12.000",
+        "breadth_m": "0.230",
+        "depth_or_height_m": "3.000",
+        "count_or_raw_qty": "1",
+        "unit": "CUM",
+        "live_photo_proof": "site-proof/PRJ-SBX-2/72de105e-1f9b-5601-8de0-6abfb44c600b.jpg",
+        "gps_coords": "16.506315,80.647680",
+        "timestamp": "2026-10-14T17:00:00+05:30",
+        "entry_confirmation_status": "CONFIRMED"
+      },
+      {
+        "staging_id": "7c1d75ce-84d9-552d-b914-5ed5de5a1de1",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "03b42974-1c71-57c5-9447-309504fb6a8b",
+        "section_name": "COMM-HALL-GF",
+        "section_id": "SEC-H-GF",
+        "wbs_code": "WBS-H-GF-MAS",
+        "boq_item_code": "MAS-BRK-230",
+        "entry_type": "DEDUCT",
+        "subcontractor_id": "SC-03",
+        "pour_batch_id": null,
+        "length_m": "1.000",
+        "breadth_m": "0.230",
+        "depth_or_height_m": "2.100",
+        "count_or_raw_qty": "4",
+        "unit": "CUM",
+        "live_photo_proof": "site-proof/PRJ-SBX-2/7c1d75ce-84d9-552d-b914-5ed5de5a1de1.jpg",
+        "gps_coords": "16.506526,80.648897",
+        "timestamp": "2026-10-15T16:30:00+05:30",
+        "entry_confirmation_status": "CONFIRMED"
+      },
+      {
+        "staging_id": "d9b25090-3fdf-5ee9-ab61-0987c99fb2c7",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "03b42974-1c71-57c5-9447-309504fb6a8b",
+        "section_name": "COMM-HALL-FF",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "boq_item_code": "STL-FE500D",
+        "entry_type": "ADD",
+        "subcontractor_id": "SC-02",
+        "pour_batch_id": null,
+        "length_m": null,
+        "breadth_m": null,
+        "depth_or_height_m": null,
+        "count_or_raw_qty": "2.150",
+        "unit": "TON",
+        "live_photo_proof": "site-proof/PRJ-SBX-2/d9b25090-3fdf-5ee9-ab61-0987c99fb2c7.jpg",
+        "gps_coords": "16.506520,80.648322",
+        "timestamp": "2026-10-20T18:00:00+05:30",
+        "entry_confirmation_status": "CONFIRMED"
+      },
+      {
+        "staging_id": "46567db1-f4a3-50cb-adf9-0620f1d4e825",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "03b42974-1c71-57c5-9447-309504fb6a8b",
+        "section_name": "COMM-HALL-FF",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "boq_item_code": "RCC-SLB-M25",
+        "entry_type": "ADD",
+        "subcontractor_id": null,
+        "pour_batch_id": "51e2ca67-2f8b-5a35-bc3a-00be97e4304a",
+        "length_m": "9.000",
+        "breadth_m": "12.000",
+        "depth_or_height_m": "0.150",
+        "count_or_raw_qty": "1",
+        "unit": "CUM",
+        "live_photo_proof": "site-proof/PRJ-SBX-2/46567db1-f4a3-50cb-adf9-0620f1d4e825.jpg",
+        "gps_coords": "16.507089,80.648150",
+        "timestamp": "2026-10-21T19:30:00+05:30",
+        "entry_confirmation_status": "CONFIRMED"
+      },
+      {
+        "staging_id": "39228794-7603-53ed-b04a-6de4560442f6",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "03b42974-1c71-57c5-9447-309504fb6a8b",
+        "section_name": "comm-hall ff",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "boq_item_code": "SHT-ALL-01",
+        "entry_type": "ADD",
+        "subcontractor_id": "SC-01",
+        "pour_batch_id": null,
+        "length_m": "18.000",
+        "breadth_m": "12.000",
+        "depth_or_height_m": null,
+        "count_or_raw_qty": null,
+        "unit": "SQM",
+        "live_photo_proof": "site-proof/PRJ-SBX-2/39228794-7603-53ed-b04a-6de4560442f6.jpg",
+        "gps_coords": "16.506730,80.648872",
+        "timestamp": "2026-11-18T17:00:00+05:30",
+        "entry_confirmation_status": "CONFIRMED"
+      },
+      {
+        "staging_id": "f3a1b080-1a8b-5de2-99fb-db2fd0e8bef7",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "03b42974-1c71-57c5-9447-309504fb6a8b",
+        "section_name": "pehli manzil column",
+        "section_id": null,
+        "wbs_code": null,
+        "boq_item_code": "RCC-COL-M25",
+        "entry_type": "ADD",
+        "subcontractor_id": null,
+        "pour_batch_id": "cf995346-72e3-5590-8a30-c969dc10da97",
+        "length_m": "0.300",
+        "breadth_m": "0.450",
+        "depth_or_height_m": "3.300",
+        "count_or_raw_qty": "6",
+        "unit": "CUM",
+        "live_photo_proof": "site-proof/PRJ-SBX-2/f3a1b080-1a8b-5de2-99fb-db2fd0e8bef7.jpg",
+        "gps_coords": "16.506124,80.647390",
+        "timestamp": "2026-12-09T18:00:00+05:30",
+        "entry_confirmation_status": "PENDING"
+      }
+    ],
+    "emb_entries": [
+      {
+        "emb_entry_id": "e107b42b-74a5-5344-87ee-7afbcf4dee13",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "ad510881-edfc-51ed-b8a5-afa3fbcbc5df",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "boq_item_code": "RCC-SLB-M25",
+        "entry_type": "ADD",
+        "subcontractor_id": null,
+        "pour_batch_id": "5c98e4a7-4430-558d-913e-0530da021e7f",
+        "length_m": "18.000",
+        "breadth_m": "12.000",
+        "depth_or_height_m": "0.150",
+        "count_or_raw_qty": "1",
+        "unit": "CUM",
+        "computed_qty": "32.400",
+        "cumulative_qty": "110.400",
+        "photo_and_gps_audit_link": "storage://private/site-proof/PRJ-SBX-2/ad510881-edfc-51ed-b8a5-afa3fbcbc5df.jpg?gps=16.505736,80.647699",
+        "timestamp": "2026-10-07T19:00:00+05:30",
+        "billing_hold_status": "READY",
+        "billing_engineer_emb_approval": "APPROVED",
+        "approved_by_user_id": "b115efd6-20b5-5b73-a79b-925ab4cbcafc",
+        "approved_at": "2026-10-08T17:30:00+05:30"
+      },
+      {
+        "emb_entry_id": "5cb4dcf4-2c85-5579-94ac-958be8f2c683",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "72de105e-1f9b-5601-8de0-6abfb44c600b",
+        "section_id": "SEC-H-GF",
+        "wbs_code": "WBS-H-GF-MAS",
+        "boq_item_code": "MAS-BRK-230",
+        "entry_type": "ADD",
+        "subcontractor_id": "SC-03",
+        "pour_batch_id": null,
+        "length_m": "12.000",
+        "breadth_m": "0.230",
+        "depth_or_height_m": "3.000",
+        "count_or_raw_qty": "1",
+        "unit": "CUM",
+        "computed_qty": "8.280",
+        "cumulative_qty": "155.280",
+        "photo_and_gps_audit_link": "storage://private/site-proof/PRJ-SBX-2/72de105e-1f9b-5601-8de0-6abfb44c600b.jpg?gps=16.506315,80.647680",
+        "timestamp": "2026-10-14T17:00:00+05:30",
+        "billing_hold_status": "READY",
+        "billing_engineer_emb_approval": "APPROVED",
+        "approved_by_user_id": "b115efd6-20b5-5b73-a79b-925ab4cbcafc",
+        "approved_at": "2026-10-15T17:30:00+05:30"
+      },
+      {
+        "emb_entry_id": "a027bece-50d8-57d5-bad7-6410598069ed",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "7c1d75ce-84d9-552d-b914-5ed5de5a1de1",
+        "section_id": "SEC-H-GF",
+        "wbs_code": "WBS-H-GF-MAS",
+        "boq_item_code": "MAS-BRK-230",
+        "entry_type": "DEDUCT",
+        "subcontractor_id": "SC-03",
+        "pour_batch_id": null,
+        "length_m": "1.000",
+        "breadth_m": "0.230",
+        "depth_or_height_m": "2.100",
+        "count_or_raw_qty": "4",
+        "unit": "CUM",
+        "computed_qty": "1.932",
+        "cumulative_qty": "153.348",
+        "photo_and_gps_audit_link": "storage://private/site-proof/PRJ-SBX-2/7c1d75ce-84d9-552d-b914-5ed5de5a1de1.jpg?gps=16.506526,80.648897",
+        "timestamp": "2026-10-15T16:30:00+05:30",
+        "billing_hold_status": "READY",
+        "billing_engineer_emb_approval": "APPROVED",
+        "approved_by_user_id": "b115efd6-20b5-5b73-a79b-925ab4cbcafc",
+        "approved_at": "2026-10-16T17:30:00+05:30"
+      },
+      {
+        "emb_entry_id": "3570dc6a-a887-5fed-82b7-fc8d2daa6247",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "d9b25090-3fdf-5ee9-ab61-0987c99fb2c7",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "boq_item_code": "STL-FE500D",
+        "entry_type": "ADD",
+        "subcontractor_id": "SC-02",
+        "pour_batch_id": null,
+        "length_m": null,
+        "breadth_m": null,
+        "depth_or_height_m": null,
+        "count_or_raw_qty": "2.150",
+        "unit": "TON",
+        "computed_qty": "2.150",
+        "cumulative_qty": "14.550",
+        "photo_and_gps_audit_link": "storage://private/site-proof/PRJ-SBX-2/d9b25090-3fdf-5ee9-ab61-0987c99fb2c7.jpg?gps=16.506520,80.648322",
+        "timestamp": "2026-10-20T18:00:00+05:30",
+        "billing_hold_status": "READY",
+        "billing_engineer_emb_approval": "APPROVED",
+        "approved_by_user_id": "b115efd6-20b5-5b73-a79b-925ab4cbcafc",
+        "approved_at": "2026-10-21T17:30:00+05:30"
+      },
+      {
+        "emb_entry_id": "6abc02f7-ed72-58f1-a359-bd9726559e68",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "46567db1-f4a3-50cb-adf9-0620f1d4e825",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "boq_item_code": "RCC-SLB-M25",
+        "entry_type": "ADD",
+        "subcontractor_id": null,
+        "pour_batch_id": "51e2ca67-2f8b-5a35-bc3a-00be97e4304a",
+        "length_m": "9.000",
+        "breadth_m": "12.000",
+        "depth_or_height_m": "0.150",
+        "count_or_raw_qty": "1",
+        "unit": "CUM",
+        "computed_qty": "16.200",
+        "cumulative_qty": "126.600",
+        "photo_and_gps_audit_link": "storage://private/site-proof/PRJ-SBX-2/46567db1-f4a3-50cb-adf9-0620f1d4e825.jpg?gps=16.507089,80.648150",
+        "timestamp": "2026-10-21T19:30:00+05:30",
+        "billing_hold_status": "READY",
+        "billing_engineer_emb_approval": "APPROVED",
+        "approved_by_user_id": "b115efd6-20b5-5b73-a79b-925ab4cbcafc",
+        "approved_at": "2026-10-22T17:30:00+05:30"
+      },
+      {
+        "emb_entry_id": "e35059c1-859e-59ff-a590-8e567b2a064a",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "39228794-7603-53ed-b04a-6de4560442f6",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "boq_item_code": "SHT-ALL-01",
+        "entry_type": "ADD",
+        "subcontractor_id": "SC-01",
+        "pour_batch_id": null,
+        "length_m": "18.000",
+        "breadth_m": "12.000",
+        "depth_or_height_m": null,
+        "count_or_raw_qty": null,
+        "unit": "SQM",
+        "computed_qty": "216.000",
+        "cumulative_qty": "996.000",
+        "photo_and_gps_audit_link": "storage://private/site-proof/PRJ-SBX-2/39228794-7603-53ed-b04a-6de4560442f6.jpg?gps=16.506730,80.648872",
+        "timestamp": "2026-11-18T17:00:00+05:30",
+        "billing_hold_status": "READY",
+        "billing_engineer_emb_approval": "PENDING",
+        "approved_by_user_id": null,
+        "approved_at": null
+      }
+    ],
+    "material_inward_staging": [
+      {
+        "staging_id": "a19a9632-969b-573c-84c5-4e03da851a58",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "af80db8e-c9e3-56af-a341-1c4ff2104915",
+        "challan_no": "FUEL/1002/044",
+        "vendor_id": "V-005",
+        "po_number": "PO-SBX2-010",
+        "material_code": "M-HSD",
+        "qty_received": "0.6",
+        "unit": "KL",
+        "weighbridge_net_weight": null,
+        "fuel_rate_per_liter": "91.80",
+        "delivery_timestamp": "2026-10-02T09:00:00+05:30",
+        "challan_photo": "challans/PRJ-SBX-2/a19a9632-969b-573c-84c5-4e03da851a58.jpg",
+        "entry_confirmation_status": "CONFIRMED"
+      },
+      {
+        "staging_id": "72b5a5cc-3754-5705-bad8-59236bbd51ab",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "af80db8e-c9e3-56af-a341-1c4ff2104915",
+        "challan_no": "SCT/2610/0217",
+        "vendor_id": "V-001",
+        "po_number": "PO-SBX2-007",
+        "material_code": "M-OPC53",
+        "qty_received": "200",
+        "unit": "BAGS",
+        "weighbridge_net_weight": null,
+        "fuel_rate_per_liter": null,
+        "delivery_timestamp": "2026-10-06T09:00:00+05:30",
+        "challan_photo": "challans/PRJ-SBX-2/72b5a5cc-3754-5705-bad8-59236bbd51ab.jpg",
+        "entry_confirmation_status": "CONFIRMED"
+      },
+      {
+        "staging_id": "cac5a078-7cd8-5f9e-8967-c620c3ce18dc",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "af80db8e-c9e3-56af-a341-1c4ff2104915",
+        "challan_no": "SAM/1007/011",
+        "vendor_id": "V-003",
+        "po_number": "PO-SBX2-009",
+        "material_code": "M-MSAND",
+        "qty_received": "4",
+        "unit": "BRASS",
+        "weighbridge_net_weight": null,
+        "fuel_rate_per_liter": null,
+        "delivery_timestamp": "2026-10-07T08:00:00+05:30",
+        "challan_photo": "challans/PRJ-SBX-2/cac5a078-7cd8-5f9e-8967-c620c3ce18dc.jpg",
+        "entry_confirmation_status": "CONFIRMED"
+      },
+      {
+        "staging_id": "9bc28c9c-71e1-55d6-a84e-ce289a47bc48",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "af80db8e-c9e3-56af-a341-1c4ff2104915",
+        "challan_no": "SAM/1007/012",
+        "vendor_id": "V-003",
+        "po_number": "PO-SBX2-009",
+        "material_code": "M-AGG20",
+        "qty_received": "20",
+        "unit": "CUM",
+        "weighbridge_net_weight": null,
+        "fuel_rate_per_liter": null,
+        "delivery_timestamp": "2026-10-07T08:30:00+05:30",
+        "challan_photo": "challans/PRJ-SBX-2/9bc28c9c-71e1-55d6-a84e-ce289a47bc48.jpg",
+        "entry_confirmation_status": "CONFIRMED"
+      },
+      {
+        "staging_id": "25c57a2b-b468-5847-8cd6-e4d905b41ef7",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "af80db8e-c9e3-56af-a341-1c4ff2104915",
+        "challan_no": "SCT/2610/0263",
+        "vendor_id": "V-001",
+        "po_number": "PO-SBX2-007",
+        "material_code": "M-OPC53",
+        "qty_received": "5",
+        "unit": "MT",
+        "weighbridge_net_weight": null,
+        "fuel_rate_per_liter": null,
+        "delivery_timestamp": "2026-10-12T09:00:00+05:30",
+        "challan_photo": "challans/PRJ-SBX-2/25c57a2b-b468-5847-8cd6-e4d905b41ef7.jpg",
+        "entry_confirmation_status": "CONFIRMED"
+      },
+      {
+        "staging_id": "861ce13f-f140-50b4-be4e-4b39817ab740",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "af80db8e-c9e3-56af-a341-1c4ff2104915",
+        "challan_no": "SSS/WB/76044",
+        "vendor_id": "V-002",
+        "po_number": "PO-SBX2-008",
+        "material_code": "M-FE500D",
+        "qty_received": null,
+        "unit": null,
+        "weighbridge_net_weight": "6120",
+        "fuel_rate_per_liter": null,
+        "delivery_timestamp": "2026-10-15T11:00:00+05:30",
+        "challan_photo": "challans/PRJ-SBX-2/861ce13f-f140-50b4-be4e-4b39817ab740.jpg",
+        "entry_confirmation_status": "CONFIRMED"
+      },
+      {
+        "staging_id": "89a56b7b-1bd1-5c21-8825-f8e2cbc8e41a",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "af80db8e-c9e3-56af-a341-1c4ff2104915",
+        "challan_no": "SAM/1019/029",
+        "vendor_id": "V-003",
+        "po_number": "PO-SBX2-009",
+        "material_code": "M-AGG20",
+        "qty_received": "15",
+        "unit": "CUM",
+        "weighbridge_net_weight": null,
+        "fuel_rate_per_liter": null,
+        "delivery_timestamp": "2026-10-19T09:00:00+05:30",
+        "challan_photo": "challans/PRJ-SBX-2/89a56b7b-1bd1-5c21-8825-f8e2cbc8e41a.jpg",
+        "entry_confirmation_status": "CONFIRMED"
+      },
+      {
+        "staging_id": "55c4983f-b0b6-5a12-bb06-426bf5c44379",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "af80db8e-c9e3-56af-a341-1c4ff2104915",
+        "challan_no": "SAM/1209/057",
+        "vendor_id": "V-003",
+        "po_number": "PO-SBX2-009",
+        "material_code": "M-AGG20",
+        "qty_received": "3",
+        "unit": "BRASS",
+        "weighbridge_net_weight": null,
+        "fuel_rate_per_liter": null,
+        "delivery_timestamp": "2026-12-09T09:00:00+05:30",
+        "challan_photo": "challans/PRJ-SBX-2/55c4983f-b0b6-5a12-bb06-426bf5c44379.jpg",
+        "entry_confirmation_status": "PENDING"
+      }
+    ],
+    "material_receipts": [
+      {
+        "receipt_id": "1776e02c-22aa-5e46-baee-706e3ae5b6ba",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "a19a9632-969b-573c-84c5-4e03da851a58",
+        "challan_no": "FUEL/1002/044",
+        "vendor_id": "V-005",
+        "po_number": "PO-SBX2-010",
+        "material_code": "M-HSD",
+        "qty_received": "0.6",
+        "unit": "KL",
+        "weighbridge_net_weight": null,
+        "fuel_rate_per_liter": "91.80",
+        "delivery_timestamp": "2026-10-02T09:00:00+05:30",
+        "challan_photo": "challans/PRJ-SBX-2/a19a9632-969b-573c-84c5-4e03da851a58.jpg",
+        "unit_conversion_factor": "1000",
+        "received_qty_base_unit": "600.000"
+      },
+      {
+        "receipt_id": "5e8ccac5-d8de-5c0c-aded-762566019538",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "72b5a5cc-3754-5705-bad8-59236bbd51ab",
+        "challan_no": "SCT/2610/0217",
+        "vendor_id": "V-001",
+        "po_number": "PO-SBX2-007",
+        "material_code": "M-OPC53",
+        "qty_received": "200",
+        "unit": "BAGS",
+        "weighbridge_net_weight": null,
+        "fuel_rate_per_liter": null,
+        "delivery_timestamp": "2026-10-06T09:00:00+05:30",
+        "challan_photo": "challans/PRJ-SBX-2/72b5a5cc-3754-5705-bad8-59236bbd51ab.jpg",
+        "unit_conversion_factor": "1",
+        "received_qty_base_unit": "200.000"
+      },
+      {
+        "receipt_id": "bec76cf9-d10a-5a0e-ba03-b9d5c8b50c6d",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "cac5a078-7cd8-5f9e-8967-c620c3ce18dc",
+        "challan_no": "SAM/1007/011",
+        "vendor_id": "V-003",
+        "po_number": "PO-SBX2-009",
+        "material_code": "M-MSAND",
+        "qty_received": "4",
+        "unit": "BRASS",
+        "weighbridge_net_weight": null,
+        "fuel_rate_per_liter": null,
+        "delivery_timestamp": "2026-10-07T08:00:00+05:30",
+        "challan_photo": "challans/PRJ-SBX-2/cac5a078-7cd8-5f9e-8967-c620c3ce18dc.jpg",
+        "unit_conversion_factor": "2.831685",
+        "received_qty_base_unit": "11.327"
+      },
+      {
+        "receipt_id": "6264ecdb-688e-54eb-a247-f27e99a0f298",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "9bc28c9c-71e1-55d6-a84e-ce289a47bc48",
+        "challan_no": "SAM/1007/012",
+        "vendor_id": "V-003",
+        "po_number": "PO-SBX2-009",
+        "material_code": "M-AGG20",
+        "qty_received": "20",
+        "unit": "CUM",
+        "weighbridge_net_weight": null,
+        "fuel_rate_per_liter": null,
+        "delivery_timestamp": "2026-10-07T08:30:00+05:30",
+        "challan_photo": "challans/PRJ-SBX-2/9bc28c9c-71e1-55d6-a84e-ce289a47bc48.jpg",
+        "unit_conversion_factor": "1",
+        "received_qty_base_unit": "20.000"
+      },
+      {
+        "receipt_id": "d13782ca-15b5-5f70-a8c6-5f2719248383",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "25c57a2b-b468-5847-8cd6-e4d905b41ef7",
+        "challan_no": "SCT/2610/0263",
+        "vendor_id": "V-001",
+        "po_number": "PO-SBX2-007",
+        "material_code": "M-OPC53",
+        "qty_received": "5",
+        "unit": "MT",
+        "weighbridge_net_weight": null,
+        "fuel_rate_per_liter": null,
+        "delivery_timestamp": "2026-10-12T09:00:00+05:30",
+        "challan_photo": "challans/PRJ-SBX-2/25c57a2b-b468-5847-8cd6-e4d905b41ef7.jpg",
+        "unit_conversion_factor": "20",
+        "received_qty_base_unit": "100.000"
+      },
+      {
+        "receipt_id": "0c8f4aef-1989-5735-b055-afbe110c0f6e",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "861ce13f-f140-50b4-be4e-4b39817ab740",
+        "challan_no": "SSS/WB/76044",
+        "vendor_id": "V-002",
+        "po_number": "PO-SBX2-008",
+        "material_code": "M-FE500D",
+        "qty_received": null,
+        "unit": null,
+        "weighbridge_net_weight": "6120",
+        "fuel_rate_per_liter": null,
+        "delivery_timestamp": "2026-10-15T11:00:00+05:30",
+        "challan_photo": "challans/PRJ-SBX-2/861ce13f-f140-50b4-be4e-4b39817ab740.jpg",
+        "unit_conversion_factor": "0.001",
+        "received_qty_base_unit": "6.120"
+      },
+      {
+        "receipt_id": "615a24b0-af9d-520c-b6c0-f76d3f36fd6c",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "89a56b7b-1bd1-5c21-8825-f8e2cbc8e41a",
+        "challan_no": "SAM/1019/029",
+        "vendor_id": "V-003",
+        "po_number": "PO-SBX2-009",
+        "material_code": "M-AGG20",
+        "qty_received": "15",
+        "unit": "CUM",
+        "weighbridge_net_weight": null,
+        "fuel_rate_per_liter": null,
+        "delivery_timestamp": "2026-10-19T09:00:00+05:30",
+        "challan_photo": "challans/PRJ-SBX-2/89a56b7b-1bd1-5c21-8825-f8e2cbc8e41a.jpg",
+        "unit_conversion_factor": "1",
+        "received_qty_base_unit": "15.000"
+      }
+    ],
+    "material_issue_staging": [
+      {
+        "staging_id": "769e3cb7-b0c9-5a7b-ac61-64d13f022596",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "af80db8e-c9e3-56af-a341-1c4ff2104915",
+        "material_code": "M-OPC53",
+        "section_name": "COMM-HALL-FF",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "qty_issued_or_consumed": "380",
+        "unit": "BAGS",
+        "timestamp": "2026-10-07T14:00:00+05:30",
+        "entry_confirmation_status": "CONFIRMED"
+      },
+      {
+        "staging_id": "6d9f3a2b-488c-5eca-b7cc-cdaafc8c1c58",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "af80db8e-c9e3-56af-a341-1c4ff2104915",
+        "material_code": "M-MSAND",
+        "section_name": "COMM-HALL-FF",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "qty_issued_or_consumed": "23.000",
+        "unit": "CUM",
+        "timestamp": "2026-10-07T14:10:00+05:30",
+        "entry_confirmation_status": "CONFIRMED"
+      },
+      {
+        "staging_id": "2beaf413-e374-514d-80a6-660e009ceee6",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "af80db8e-c9e3-56af-a341-1c4ff2104915",
+        "material_code": "M-AGG20",
+        "section_name": "COMM-HALL-FF",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "qty_issued_or_consumed": "42.500",
+        "unit": "CUM",
+        "timestamp": "2026-10-07T14:20:00+05:30",
+        "entry_confirmation_status": "CONFIRMED"
+      },
+      {
+        "staging_id": "fbd0e562-1349-5f99-9772-95d335045368",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "af80db8e-c9e3-56af-a341-1c4ff2104915",
+        "material_code": "M-HSD",
+        "section_name": "COMM-HALL-FF",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "qty_issued_or_consumed": "380",
+        "unit": "LITERS",
+        "timestamp": "2026-10-08T14:00:00+05:30",
+        "entry_confirmation_status": "CONFIRMED"
+      },
+      {
+        "staging_id": "18a7b3e5-094a-5122-a0f9-bd9c8460ccd8",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "af80db8e-c9e3-56af-a341-1c4ff2104915",
+        "material_code": "M-OPC53",
+        "section_name": "hall gf",
+        "section_id": "SEC-H-GF",
+        "wbs_code": "WBS-H-GF-MAS",
+        "qty_issued_or_consumed": "12",
+        "unit": "BAGS",
+        "timestamp": "2026-10-14T14:00:00+05:30",
+        "entry_confirmation_status": "CONFIRMED"
+      },
+      {
+        "staging_id": "e0729cf9-b37f-5214-9014-05f1d5e24304",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "af80db8e-c9e3-56af-a341-1c4ff2104915",
+        "material_code": "M-FE500D",
+        "section_name": "COMM-HALL-FF",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "qty_issued_or_consumed": "2.215",
+        "unit": "TON",
+        "timestamp": "2026-10-20T14:00:00+05:30",
+        "entry_confirmation_status": "CONFIRMED"
+      },
+      {
+        "staging_id": "a2e2d1f2-9f15-55c2-b7d2-90deedc39647",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "af80db8e-c9e3-56af-a341-1c4ff2104915",
+        "material_code": "M-OPC53",
+        "section_name": "COMM-HALL-FF",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "qty_issued_or_consumed": "125",
+        "unit": "BAGS",
+        "timestamp": "2026-10-21T14:00:00+05:30",
+        "entry_confirmation_status": "CONFIRMED"
+      },
+      {
+        "staging_id": "9dc46aa7-e129-5634-911d-f97a06c9c644",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "af80db8e-c9e3-56af-a341-1c4ff2104915",
+        "material_code": "M-MSAND",
+        "section_name": "COMM-HALL-FF",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "qty_issued_or_consumed": "7.000",
+        "unit": "CUM",
+        "timestamp": "2026-10-21T14:10:00+05:30",
+        "entry_confirmation_status": "CONFIRMED"
+      },
+      {
+        "staging_id": "62c5b830-56e0-5087-96cb-a396ebe2c4ee",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "af80db8e-c9e3-56af-a341-1c4ff2104915",
+        "material_code": "M-AGG20",
+        "section_name": "COMM-HALL-FF",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "qty_issued_or_consumed": "13.600",
+        "unit": "CUM",
+        "timestamp": "2026-10-21T14:20:00+05:30",
+        "entry_confirmation_status": "CONFIRMED"
+      },
+      {
+        "staging_id": "1f06d61f-e808-5c2e-9053-60e9815f0076",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "af80db8e-c9e3-56af-a341-1c4ff2104915",
+        "material_code": "M-OPC53",
+        "section_name": "hall pehli manzil",
+        "section_id": null,
+        "wbs_code": null,
+        "qty_issued_or_consumed": "25",
+        "unit": "BAGS",
+        "timestamp": "2026-12-10T14:00:00+05:30",
+        "entry_confirmation_status": "PENDING"
+      }
+    ],
+    "material_issues": [
+      {
+        "issue_id": "9975a5f2-27ac-5b82-8ef0-80b724aa8db0",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "769e3cb7-b0c9-5a7b-ac61-64d13f022596",
+        "material_code": "M-OPC53",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "qty_issued_or_consumed": "380",
+        "unit": "BAGS",
+        "unit_conversion_factor": "1",
+        "issued_qty_base_unit": "380.000",
+        "timestamp": "2026-10-07T14:00:00+05:30"
+      },
+      {
+        "issue_id": "a4c5f892-e164-50fd-8e66-e2fadf8c1b7f",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "6d9f3a2b-488c-5eca-b7cc-cdaafc8c1c58",
+        "material_code": "M-MSAND",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "qty_issued_or_consumed": "23.000",
+        "unit": "CUM",
+        "unit_conversion_factor": "1",
+        "issued_qty_base_unit": "23.000",
+        "timestamp": "2026-10-07T14:10:00+05:30"
+      },
+      {
+        "issue_id": "1b8bccfa-bc3f-5e4c-ac1a-64f51ebc4e29",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "2beaf413-e374-514d-80a6-660e009ceee6",
+        "material_code": "M-AGG20",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "qty_issued_or_consumed": "42.500",
+        "unit": "CUM",
+        "unit_conversion_factor": "1",
+        "issued_qty_base_unit": "42.500",
+        "timestamp": "2026-10-07T14:20:00+05:30"
+      },
+      {
+        "issue_id": "94ad46c4-9064-599e-890c-bdfd597eff39",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "fbd0e562-1349-5f99-9772-95d335045368",
+        "material_code": "M-HSD",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "qty_issued_or_consumed": "380",
+        "unit": "LITERS",
+        "unit_conversion_factor": "1",
+        "issued_qty_base_unit": "380.000",
+        "timestamp": "2026-10-08T14:00:00+05:30"
+      },
+      {
+        "issue_id": "e79773bc-bc9f-5f75-a606-d8d48df25464",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "18a7b3e5-094a-5122-a0f9-bd9c8460ccd8",
+        "material_code": "M-OPC53",
+        "section_id": "SEC-H-GF",
+        "wbs_code": "WBS-H-GF-MAS",
+        "qty_issued_or_consumed": "12",
+        "unit": "BAGS",
+        "unit_conversion_factor": "1",
+        "issued_qty_base_unit": "12.000",
+        "timestamp": "2026-10-14T14:00:00+05:30"
+      },
+      {
+        "issue_id": "f48b10fa-9340-55cd-a5af-60c13dc0c647",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "e0729cf9-b37f-5214-9014-05f1d5e24304",
+        "material_code": "M-FE500D",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "qty_issued_or_consumed": "2.215",
+        "unit": "TON",
+        "unit_conversion_factor": "1",
+        "issued_qty_base_unit": "2.215",
+        "timestamp": "2026-10-20T14:00:00+05:30"
+      },
+      {
+        "issue_id": "6bb333ad-5781-5dbd-bfe5-21477eced1e3",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "a2e2d1f2-9f15-55c2-b7d2-90deedc39647",
+        "material_code": "M-OPC53",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "qty_issued_or_consumed": "125",
+        "unit": "BAGS",
+        "unit_conversion_factor": "1",
+        "issued_qty_base_unit": "125.000",
+        "timestamp": "2026-10-21T14:00:00+05:30"
+      },
+      {
+        "issue_id": "a1947d39-e7d2-5b2f-9493-fe0563be68e3",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "9dc46aa7-e129-5634-911d-f97a06c9c644",
+        "material_code": "M-MSAND",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "qty_issued_or_consumed": "7.000",
+        "unit": "CUM",
+        "unit_conversion_factor": "1",
+        "issued_qty_base_unit": "7.000",
+        "timestamp": "2026-10-21T14:10:00+05:30"
+      },
+      {
+        "issue_id": "bbb6fff0-5458-547f-910c-d752c40571ba",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "62c5b830-56e0-5087-96cb-a396ebe2c4ee",
+        "material_code": "M-AGG20",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "qty_issued_or_consumed": "13.600",
+        "unit": "CUM",
+        "unit_conversion_factor": "1",
+        "issued_qty_base_unit": "13.600",
+        "timestamp": "2026-10-21T14:20:00+05:30"
+      }
+    ]
+  }
+}

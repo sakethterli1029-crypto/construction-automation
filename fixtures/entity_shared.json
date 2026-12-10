@@ -1,0 +1,155 @@
+{
+  "fixture": "entity_shared",
+  "tables": {
+    "entity_credit_limits": [
+      {
+        "entity_or_division_id": "ENT-SBX-01",
+        "sanctioned_bg_limit": "20000000.00",
+        "sanctioned_cc_od_limit": "15000000.00",
+        "active_tender_bid_value": "45000000.00"
+      }
+    ],
+    "user_roles": [
+      {
+        "user_id": "43bab646-4277-50dc-adc6-ac2a24c79948",
+        "entity_or_division_id": "ENT-SBX-01",
+        "full_name": "Sandbox Director",
+        "role": "DIRECTOR",
+        "approval_limit_inr": "100000000.00",
+        "whatsapp_phone_e164": "+919000010001",
+        "is_active": true
+      },
+      {
+        "user_id": "18a33f79-a3ed-53e6-ba09-25a6d40d3b4d",
+        "entity_or_division_id": "ENT-SBX-01",
+        "full_name": "Sandbox Admin",
+        "role": "ADMIN",
+        "approval_limit_inr": "500000.00",
+        "whatsapp_phone_e164": "+919000010002",
+        "is_active": true
+      },
+      {
+        "user_id": "b115efd6-20b5-5b73-a79b-925ab4cbcafc",
+        "entity_or_division_id": "ENT-SBX-01",
+        "full_name": "Sandbox Billing Engineer",
+        "role": "BILLING_ENGINEER",
+        "approval_limit_inr": "200000.00",
+        "whatsapp_phone_e164": "+919000010003",
+        "is_active": true
+      },
+      {
+        "user_id": "87d475c9-ae43-5cae-a31f-286738f751b6",
+        "entity_or_division_id": "ENT-SBX-01",
+        "full_name": "Sandbox Site Engineer 1",
+        "role": "SITE_ENGINEER",
+        "approval_limit_inr": "0",
+        "whatsapp_phone_e164": "+919000010004",
+        "is_active": true
+      },
+      {
+        "user_id": "03b42974-1c71-57c5-9447-309504fb6a8b",
+        "entity_or_division_id": "ENT-SBX-01",
+        "full_name": "Sandbox Site Engineer 2",
+        "role": "SITE_ENGINEER",
+        "approval_limit_inr": "0",
+        "whatsapp_phone_e164": "+919000010005",
+        "is_active": true
+      },
+      {
+        "user_id": "a14b0315-a00e-5cdb-9482-93a3327ef273",
+        "entity_or_division_id": "ENT-SBX-01",
+        "full_name": "Sandbox Storekeeper 1",
+        "role": "STOREKEEPER",
+        "approval_limit_inr": "0",
+        "whatsapp_phone_e164": "+919000010006",
+        "is_active": true
+      },
+      {
+        "user_id": "af80db8e-c9e3-56af-a341-1c4ff2104915",
+        "entity_or_division_id": "ENT-SBX-01",
+        "full_name": "Sandbox Storekeeper 2",
+        "role": "STOREKEEPER",
+        "approval_limit_inr": "0",
+        "whatsapp_phone_e164": "+919000010007",
+        "is_active": true
+      },
+      {
+        "user_id": "89e8e7ec-7f16-53e3-94bb-02b69d3ad2a3",
+        "entity_or_division_id": "ENT-SBX-01",
+        "full_name": "Sandbox Supervisor 1",
+        "role": "SUPERVISOR",
+        "approval_limit_inr": "0",
+        "whatsapp_phone_e164": "+919000010008",
+        "is_active": true
+      },
+      {
+        "user_id": "1b8531ae-66e5-5d99-8ecc-b275d2b17db4",
+        "entity_or_division_id": "ENT-SBX-01",
+        "full_name": "Sandbox Operator 1",
+        "role": "OPERATOR",
+        "approval_limit_inr": "0",
+        "whatsapp_phone_e164": "+919000010009",
+        "is_active": true
+      }
+    ],
+    "vendors": [
+      {
+        "vendor_id": "V-001",
+        "entity_or_division_id": "ENT-SBX-01",
+        "vendor_name": "Sandbox Cement Traders",
+        "gstin": "36AABCS1001A1Z5",
+        "credit_days": 30
+      },
+      {
+        "vendor_id": "V-002",
+        "entity_or_division_id": "ENT-SBX-01",
+        "vendor_name": "Sandbox Steel Stockists",
+        "gstin": "36AABCS1002B1Z3",
+        "credit_days": 45
+      },
+      {
+        "vendor_id": "V-003",
+        "entity_or_division_id": "ENT-SBX-01",
+        "vendor_name": "Sandbox Aggregates & M-Sand",
+        "gstin": "36AABCS1003C1Z1",
+        "credit_days": 15
+      },
+      {
+        "vendor_id": "V-004",
+        "entity_or_division_id": "ENT-SBX-01",
+        "vendor_name": "Sandbox AAC Blocks & Chemicals",
+        "gstin": "36AABCS1004D1Z9",
+        "credit_days": 30
+      },
+      {
+        "vendor_id": "V-005",
+        "entity_or_division_id": "ENT-SBX-01",
+        "vendor_name": "Sandbox RMC & Fuels",
+        "gstin": "36AABCS1005E1Z7",
+        "credit_days": 21
+      }
+    ],
+    "subcontractors": [
+      {
+        "subcontractor_id": "SC-01",
+        "entity_or_division_id": "ENT-SBX-01",
+        "subcontractor_name": "Sandbox Shuttering Works"
+      },
+      {
+        "subcontractor_id": "SC-02",
+        "entity_or_division_id": "ENT-SBX-01",
+        "subcontractor_name": "Sandbox Bar Benders"
+      },
+      {
+        "subcontractor_id": "SC-03",
+        "entity_or_division_id": "ENT-SBX-01",
+        "subcontractor_name": "Sandbox Masonry Gang"
+      },
+      {
+        "subcontractor_id": "SC-04",
+        "entity_or_division_id": "ENT-SBX-01",
+        "subcontractor_name": "Sandbox Plaster & Finishes"
+      }
+    ]
+  }
+}
