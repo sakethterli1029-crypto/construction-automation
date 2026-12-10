@@ -31,3 +31,4 @@ local_media/
 
 # --- Local editor / agent settings ---
 .claude/settings.local.json
+.vscode/
