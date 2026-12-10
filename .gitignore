@@ -1,0 +1,33 @@
+# --- Secrets (CLAUDE.md Security Lock #2) ---
+.env
+.env.*
+!.env.example
+
+# --- Python caches & virtualenvs ---
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Build caches ---
+build/
+dist/
+*.egg-info/
+
+# --- Local test media / site photos (never commit) ---
+media/
+test_media/
+local_media/
+*.jpg
+*.jpeg
+*.png
+*.heic
+*.webp
+
+# --- Local editor / agent settings ---
+.claude/settings.local.json
