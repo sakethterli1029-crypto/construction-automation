@@ -1,4 +1,4 @@
-"""Pydantic v2 row models mirroring every Slice 1 table (Decimal-only numerics)."""
+"""Pydantic v2 row models mirroring every public table (Decimal-only numerics)."""
 from app.models.cutover import (
     CutoverMaterialBaseline, CutoverProjectBaseline, CutoverSectionBoqBaseline,
     CutoverSubcontractorBaseline,
@@ -16,6 +16,8 @@ from app.models.stream2_material import (
     MaterialInwardStaging, MaterialIssue, MaterialIssueStaging, MaterialReceipt,
 )
 
+from app.models.webhook import WhatsappWebhookEvent
+
 # FK-safe insertion order; one model per public table.
 ALL_MODELS = (
     EntityCreditLimit, RateAnalysisRecipe, UserRole, Vendor, Subcontractor, Project,
@@ -24,6 +26,6 @@ ALL_MODELS = (
     PurchaseOrderLine, ProjectSubcontractor, SubcontractorWorkRate, CutoverProjectBaseline,
     CutoverSectionBoqBaseline, CutoverMaterialBaseline, CutoverSubcontractorBaseline,
     WorkDoneStaging, EmbEntry, MaterialInwardStaging, MaterialReceipt, MaterialIssueStaging,
-    MaterialIssue,
+    MaterialIssue, WhatsappWebhookEvent,
 )
 TABLE_ORDER = tuple(m.TABLE for m in ALL_MODELS)

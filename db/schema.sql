@@ -1013,3 +1013,47 @@ UPDATE alembic_version SET version_num='0006' WHERE alembic_version.version_num 
 
 COMMIT;
 
+BEGIN;
+
+-- Running upgrade 0006 -> 0007
+
+CREATE TABLE public.whatsapp_webhook_events (
+      message_id         VARCHAR(128) PRIMARY KEY,
+      sender_phone_e164  VARCHAR(20) NOT NULL,
+      sender_user_id     UUID NULL REFERENCES public.user_roles(user_id),
+      project_id         VARCHAR(40) NULL REFERENCES public.projects(project_id),
+      message_type       VARCHAR(20) NOT NULL,
+      raw_message        JSONB NOT NULL,
+      media_storage_path TEXT NULL,
+      parsed_draft       JSONB NULL,
+      processing_status  VARCHAR(16) NOT NULL DEFAULT 'PROCESSING'
+                         CHECK (processing_status IN
+                           ('PROCESSING', 'PROCESSED', 'IGNORED_SENDER', 'UNSUPPORTED', 'FAILED')),
+      staging_table      VARCHAR(40) NULL,
+      staging_id         UUID NULL,
+      error_detail       TEXT NULL,
+      claimed_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
+      processed_at       TIMESTAMPTZ NULL,
+      created_at         TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+
+CREATE INDEX ix_whatsapp_webhook_events_sender ON public.whatsapp_webhook_events (sender_user_id, created_at);
+
+ALTER TABLE public.whatsapp_webhook_events ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON public.whatsapp_webhook_events FROM PUBLIC, anon, authenticated;
+
+GRANT SELECT ON public.whatsapp_webhook_events TO authenticated;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.whatsapp_webhook_events TO service_role;
+
+CREATE POLICY whatsapp_webhook_events_select_sender_or_office ON public.whatsapp_webhook_events AS PERMISSIVE FOR SELECT TO authenticated USING (sender_user_id = (SELECT auth.uid()) OR ((SELECT private.has_role(ARRAY['BILLING_ENGINEER', 'ADMIN', 'DIRECTOR']::text[])) AND project_id IS NOT NULL AND private.is_project_member(project_id)));
+
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('site-media', 'site-media', false)
+ON CONFLICT (id) DO UPDATE SET public = false;
+
+UPDATE alembic_version SET version_num='0007' WHERE alembic_version.version_num = '0006';
+
+COMMIT;
+

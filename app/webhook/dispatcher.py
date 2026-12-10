@@ -1,0 +1,230 @@
+"""Route one claimed WhatsApp message to the right service, then reply.
+
+Single-step routing: interactive reply ids carry the state, staging rows and the
+event log hold the drafts. Replies are sent only after the database commit.
+"""
+import hashlib
+import logging
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Callable, ContextManager, Optional
+from uuid import UUID
+
+from app.config import Settings
+from app.db import fetch_all, fetch_one
+from app.engine.errors import EngineError
+from app.integrations.gemini_parser import MessageParser
+from app.integrations.storage import MediaStorage
+from app.integrations.whatsapp_client import WhatsAppClient
+from app.parsing.guards import ParseRejected
+from app.parsing.prompts import build_prompt
+from app.parsing.schemas import ParsedMessage
+from app.services import cards, stream1_work_done as stream1, stream2_material as stream2
+from app.services.common import (
+    STAGING_TABLES, ButtonsReply, ListReply, Outcome, Sender, TextReply, UserError, load_own_staging,
+    reject_entry, require_pending, staging_id_for,
+)
+from app.webhook.idempotency import claim_event, finish_event
+from app.webhook.payload import SUPPORTED_TYPES, InboundMessage
+from app.webhook.senders import lookup_sender
+
+log = logging.getLogger(__name__)
+
+UNSUPPORTED_REPLY = "I can only read text messages, camera photos and button / list taps."
+HELP_REPLY = ("I could not understand that. Send work done (section, BOQ code, L x B x D), "
+              "a material issue (quantity, unit, material, section) or a photo of the delivery challan.")
+FAILURE_REPLY = "Something went wrong on our side and nothing was saved. Please send it again."
+EXTENSIONS = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic"}
+
+
+@dataclass
+class Services:
+    settings: Settings
+    connect: Callable[[], ContextManager]
+    whatsapp: WhatsAppClient
+    storage: MediaStorage
+    parser: MessageParser
+
+
+def send_reply(whatsapp: WhatsAppClient, to: str, reply) -> None:
+    if isinstance(reply, TextReply):
+        whatsapp.send_text(to, reply.body)
+    elif isinstance(reply, ButtonsReply):
+        whatsapp.send_buttons(to, reply.body, reply.buttons)
+    elif isinstance(reply, ListReply):
+        whatsapp.send_list(to, reply.body, reply.button_label, reply.rows)
+
+
+def _send_all(services: Services, to: str, replies) -> None:
+    for reply in replies:
+        try:
+            send_reply(services.whatsapp, to, reply)
+        except Exception:  # the data is already committed; a failed reply must not undo it
+            log.exception("could not send WhatsApp reply")
+
+
+def handle_message(services: Services, msg: InboundMessage) -> str:
+    """Returns the final processing_status (or 'DUPLICATE')."""
+    with services.connect() as conn:
+        sender = lookup_sender(conn, msg.phone)
+        with conn.transaction():
+            claimed_at = claim_event(conn, msg, sender)
+        if claimed_at is None:
+            return "DUPLICATE"
+        if sender is None:  # no reply: do not reveal the bot to strangers
+            with conn.transaction():
+                finish_event(conn, msg.message_id, claimed_at, "IGNORED_SENDER")
+            return "IGNORED_SENDER"
+
+        meta = {"media_path": None, "parsed_draft": None}
+        try:
+            if msg.type not in SUPPORTED_TYPES:
+                status, replies = "UNSUPPORTED", [TextReply(UNSUPPORTED_REPLY)]
+                with conn.transaction():
+                    finish_event(conn, msg.message_id, claimed_at, status)
+            elif not sender.project_ids:
+                raise UserError("You are not assigned to any project yet. Please ask the office.")
+            elif msg.type == "interactive":
+                with conn.transaction():
+                    outcome = _handle_action(conn, sender, msg.reply_id or "")
+                    finish_event(conn, msg.message_id, claimed_at, "PROCESSED", outcome)
+                status, replies = "PROCESSED", outcome.replies
+            else:
+                status, replies = "PROCESSED", _handle_capture(services, conn, sender, msg, claimed_at, meta)
+        except (UserError, ParseRejected, EngineError) as exc:
+            status, replies = "PROCESSED", [TextReply(str(exc))]
+            with conn.transaction():
+                finish_event(conn, msg.message_id, claimed_at, status, error_detail=str(exc), **meta)
+        except Exception as exc:
+            log.exception("failed to process WhatsApp message %s", msg.message_id)
+            status, replies = "FAILED", [TextReply(FAILURE_REPLY)]
+            with conn.transaction():
+                finish_event(conn, msg.message_id, claimed_at, status,
+                             error_detail=f"{type(exc).__name__}: {exc}"[:1000], **meta)
+    _send_all(services, msg.phone, replies)
+    return status
+
+
+# ---------------------------------------------------------------------------
+# New capture: text or photo
+# ---------------------------------------------------------------------------
+def _prompt_context(conn, project_ids) -> tuple:
+    boq = fetch_all(conn, """SELECT DISTINCT boq_item_code, item_description, unit FROM public.master_boq
+                             WHERE project_id = ANY(%s) ORDER BY boq_item_code""", (list(project_ids),))
+    materials = fetch_all(conn, """SELECT DISTINCT material_code, material_name, base_material_unit
+                                   FROM public.materials WHERE project_id = ANY(%s) ORDER BY material_code""",
+                          (list(project_ids),))
+    return ([(r["boq_item_code"], r["item_description"], r["unit"]) for r in boq],
+            [(r["material_code"], r["material_name"], r["base_material_unit"]) for r in materials])
+
+
+def _store_photo(services: Services, sender: Sender, msg: InboundMessage) -> tuple:
+    data, mime = services.whatsapp.get_media(msg.media_id)
+    mime = mime.split(";")[0].strip().lower()
+    if mime not in EXTENSIONS:
+        raise UserError("Please send a camera photo (JPG or PNG).")
+    folder = sender.project_ids[0] if len(sender.project_ids) == 1 else "unassigned"
+    name = hashlib.sha256(msg.message_id.encode()).hexdigest()[:32]
+    object_path = f"{folder}/{msg.timestamp:%Y/%m}/{name}.{EXTENSIONS[mime]}"
+    return services.storage.upload_private(object_path, data, mime), (data, mime)
+
+
+def _handle_capture(services: Services, conn, sender: Sender, msg: InboundMessage, claimed_at: datetime,
+                    meta: dict) -> list:
+    image = None
+    if msg.type == "image":
+        meta["media_path"], image = _store_photo(services, sender, msg)
+    elif not (msg.text or "").strip():
+        raise UserError(HELP_REPLY)
+    boq, materials = _prompt_context(conn, sender.project_ids)
+    parsed = services.parser.parse(build_prompt(boq, materials, msg.text), image)
+    meta["parsed_draft"] = {
+        "parsed": parsed.model_dump(mode="json"), "text": msg.text, "photo": meta["media_path"],
+        "timestamp": msg.timestamp.isoformat(),
+    }
+
+    with conn.transaction():
+        if len(sender.project_ids) > 1:
+            rows = tuple((f"PRJ:{msg.message_id}:{p}", p, p) for p in sender.project_ids[:10])
+            outcome = Outcome([ListReply("Which project is this for?", "Pick project", rows)])
+        else:
+            outcome = _create_from_draft(conn, sender, sender.project_ids[0], meta["parsed_draft"], msg.message_id)
+        finish_event(conn, msg.message_id, claimed_at, "PROCESSED", outcome, **meta)
+    return outcome.replies
+
+
+def _create_from_draft(conn, sender: Sender, project_id: str, draft: dict, event_key: str,
+                       vendor_id: Optional[str] = None) -> Outcome:
+    parsed = ParsedMessage.model_validate(draft["parsed"])
+    text, photo = draft.get("text"), draft.get("photo")
+    timestamp = datetime.fromisoformat(draft["timestamp"])
+    staging_id = staging_id_for(event_key)
+
+    if parsed.intent == "MATERIAL_INWARD" and parsed.challan:
+        return stream2.create_inward_draft(
+            conn, sender, project_id, parsed.challan, text, photo is not None, timestamp, photo, staging_id,
+            event_key, vendor_id)
+    if parsed.intent in ("WORK_DONE", "MATERIAL_ISSUE") and not (text or "").strip():
+        # physical quantities are typed by a human, never read off a site photo
+        raise UserError("Please type the measurements or quantity as the photo caption.")
+    if parsed.intent == "WORK_DONE" and parsed.work_done:
+        return stream1.create_draft(conn, sender, project_id, parsed.work_done, text, timestamp, photo, staging_id)
+    if parsed.intent == "MATERIAL_ISSUE" and parsed.material_issue:
+        return stream2.create_issue_draft(conn, sender, project_id, parsed.material_issue, text, timestamp,
+                                          staging_id)
+    raise UserError(HELP_REPLY)
+
+
+# ---------------------------------------------------------------------------
+# Button / list taps
+# ---------------------------------------------------------------------------
+def _resume_draft(conn, sender: Sender, kind: str, event_key: str, choice: str) -> Outcome:
+    """PRJ: / VEN: pick -> rebuild from the stored draft (no second LLM call)."""
+    event = fetch_one(conn, """SELECT project_id, parsed_draft, staging_id FROM public.whatsapp_webhook_events
+                               WHERE message_id = %s AND sender_user_id = %s FOR UPDATE""",
+                      (event_key, sender.user_id))
+    if event is None or event["parsed_draft"] is None:
+        raise UserError("That message has expired. Please send it again.")
+    if event["staging_id"] is not None:
+        raise UserError("That message was already handled. Nothing changed.")
+    project_id = choice if kind == "PRJ" else event["project_id"]
+    if project_id not in sender.project_ids:
+        raise UserError("You are not assigned to that project.")
+    outcome = _create_from_draft(conn, sender, project_id, event["parsed_draft"], event_key,
+                                 vendor_id=choice if kind == "VEN" else None)
+    conn.execute("""UPDATE public.whatsapp_webhook_events SET project_id = %s, staging_table = %s, staging_id = %s
+                    WHERE message_id = %s""",
+                 (project_id, outcome.staging_table, outcome.staging_id, event_key))
+    return outcome
+
+
+def _handle_action(conn, sender: Sender, reply_id: str) -> Outcome:
+    kind, _, rest = reply_id.partition(":")
+    if kind in ("PRJ", "VEN"):
+        event_key, _, choice = rest.rpartition(":")
+        return _resume_draft(conn, sender, kind, event_key, choice)
+
+    parts = rest.split(":")
+    try:
+        stream, staging_id = parts[0], UUID(parts[1])
+        if stream not in STAGING_TABLES:
+            raise ValueError(stream)
+        argument = parts[2] if kind in ("SEC", "MORE") else None
+    except (IndexError, ValueError):
+        raise UserError("I did not recognise that button. Please send the entry again.")
+
+    if kind == "CNF":
+        confirm = {"WD": stream1.confirm, "MI": stream2.confirm_issue, "IN": stream2.confirm_inward}[stream]
+        return confirm(conn, sender, staging_id)
+    if kind == "EDT":
+        return reject_entry(conn, sender, stream, staging_id)
+    if kind == "SEC" and stream in ("WD", "MI"):
+        pick = stream1.pick_section if stream == "WD" else stream2.pick_issue_section
+        return pick(conn, sender, staging_id, argument)
+    if kind == "MORE" and stream in ("WD", "MI") and argument.isdigit():
+        row = load_own_staging(conn, sender, stream, staging_id)
+        require_pending(row)
+        options = (stream1.section_options if stream == "WD" else stream2.issue_section_options)(conn, row)
+        return Outcome([cards.section_list(stream, staging_id, row["section_name"], options, int(argument))],
+                       row["project_id"], STAGING_TABLES[stream], staging_id)
+    raise UserError("I did not recognise that button. Please send the entry again.")

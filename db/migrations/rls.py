@@ -133,3 +133,14 @@ def entity_rls(table: str, writer_roles: Sequence[str]) -> List[str]:
 def run(op, statements: Iterable[str]) -> None:
     for stmt in statements:
         op.execute(stmt)
+
+
+def system_log_rls(table: str) -> List[str]:
+    """Backend-written system logs (webhook events): authenticated users may only
+    read their own rows, or (office roles) rows of their projects. No INSERT /
+    UPDATE / DELETE grant at all: only the service_role writes."""
+    office = f"{has_role(OFFICE_ROLES)} AND project_id IS NOT NULL AND {MEMBER}"
+    return lock_down(table, ("SELECT",)) + [
+        policy(table, "select_sender_or_office", "SELECT",
+               using=f"sender_user_id = {CURRENT_UID} OR ({office})"),
+    ]

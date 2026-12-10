@@ -30,9 +30,11 @@ EXPECTED_TABLES = {
     "cutover_project_baseline", "cutover_section_boq_baseline", "cutover_material_baseline",
     "cutover_subcontractor_baseline", "work_done_staging", "emb_entries", "material_inward_staging",
     "material_receipts", "material_issue_staging", "material_issues",
+    "whatsapp_webhook_events",
 }
 ENTITY_SCOPED = {"entity_credit_limits", "rate_analysis_recipes", "user_roles", "vendors", "subcontractors"}
-PROJECT_SCOPED = EXPECTED_TABLES - ENTITY_SCOPED - {"projects"}
+SYSTEM_SCOPED = {"whatsapp_webhook_events"}  # webhook log: project unknown until the sender is resolved
+PROJECT_SCOPED = EXPECTED_TABLES - ENTITY_SCOPED - SYSTEM_SCOPED - {"projects"}
 MONEY_COLUMNS = {
     "sanctioned_bg_limit", "sanctioned_cc_od_limit", "active_tender_bid_value", "contract_value",
     "budget_at_completion", "approval_limit_inr", "unit_rate", "unit_purchase_price", "ordering_cost_per_po",
