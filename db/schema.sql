@@ -1753,7 +1753,7 @@ CREATE TABLE public.vendor_invoices (
       project_id               VARCHAR(40) NOT NULL REFERENCES public.projects(project_id),
       vendor_id                VARCHAR(40) NOT NULL REFERENCES public.vendors(vendor_id),
       vendor_invoice_no        VARCHAR(60) NOT NULL,
-      invoice_category         VARCHAR(12) NOT NULL
+      invoice_category         VARCHAR(16) NOT NULL
                                CHECK (invoice_category IN ('MATERIAL', 'RENTAL', 'SUBCONTRACTOR', 'SERVICE')),
       po_number                VARCHAR(40) NULL,
       challan_no               VARCHAR(60) NULL,

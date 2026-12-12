@@ -141,7 +141,7 @@ class Harness:
         return msg["id"]
 
     def tap(self, user, reply_id):
-        kind = "list_reply" if reply_id.startswith(("SEC", "PRJ", "VEN", "MORE")) else "button_reply"
+        kind = "list_reply" if reply_id.startswith(("SEC", "PRJ", "VEN", "MORE", "AST", "POUR")) else "button_reply"
         return self.post(message(PHONE[user], "interactive",
                                  interactive={"type": kind, kind: {"id": reply_id, "title": "t"}}))
 

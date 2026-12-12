@@ -1531,6 +1531,142 @@
         "opening_subcontractor_advance": "40000.00"
       }
     ],
+    "trade_wage_rates": [
+      {
+        "project_id": "PRJ-SBX-2",
+        "trade": "MASON",
+        "standard_daily_wage_rate": "900.00"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "trade": "HELPER",
+        "standard_daily_wage_rate": "600.00"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "trade": "BAR_BENDER",
+        "standard_daily_wage_rate": "850.00"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "trade": "CARPENTER",
+        "standard_daily_wage_rate": "880.00"
+      }
+    ],
+    "itp_quality_baselines": [
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "PCC-M10-01",
+        "mandatory_checklist_id": "ITP-PCC-01",
+        "cube_test_required_flag": false,
+        "test_intervals_days": [
+          7,
+          28
+        ],
+        "target_characteristic_strength_mpa": null
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "RCC-FTG-M25",
+        "mandatory_checklist_id": "ITP-RCC-01",
+        "cube_test_required_flag": true,
+        "test_intervals_days": [
+          7,
+          28
+        ],
+        "target_characteristic_strength_mpa": "25"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "RCC-PLB-M25",
+        "mandatory_checklist_id": "ITP-RCC-01",
+        "cube_test_required_flag": true,
+        "test_intervals_days": [
+          7,
+          28
+        ],
+        "target_characteristic_strength_mpa": "25"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "RCC-COL-M25",
+        "mandatory_checklist_id": "ITP-RCC-01",
+        "cube_test_required_flag": true,
+        "test_intervals_days": [
+          7,
+          28
+        ],
+        "target_characteristic_strength_mpa": "25"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "RCC-BEM-M25",
+        "mandatory_checklist_id": "ITP-RCC-01",
+        "cube_test_required_flag": true,
+        "test_intervals_days": [
+          7,
+          28
+        ],
+        "target_characteristic_strength_mpa": "25"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "RCC-SLB-M25",
+        "mandatory_checklist_id": "ITP-RCC-01",
+        "cube_test_required_flag": true,
+        "test_intervals_days": [
+          7,
+          28
+        ],
+        "target_characteristic_strength_mpa": "25"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "boq_item_code": "RCC-STR-M25",
+        "mandatory_checklist_id": "ITP-RCC-01",
+        "cube_test_required_flag": true,
+        "test_intervals_days": [
+          7,
+          28
+        ],
+        "target_characteristic_strength_mpa": "25"
+      }
+    ],
+    "bank_instruments": [
+      {
+        "bg_or_emd_id": "BG-SBX2-001",
+        "entity_or_division_id": "ENT-SBX-01",
+        "project_id": "PRJ-SBX-2",
+        "instrument_type": "BG",
+        "amount": "1250000.00",
+        "issue_date": "2026-03-05",
+        "expiry_date": "2027-09-04",
+        "status": "ACTIVE",
+        "bg_release_date": null
+      },
+      {
+        "bg_or_emd_id": "FSD-SBX2-001",
+        "entity_or_division_id": "ENT-SBX-01",
+        "project_id": "PRJ-SBX-2",
+        "instrument_type": "FSD",
+        "amount": "125000.00",
+        "issue_date": "2026-03-05",
+        "expiry_date": "2028-03-04",
+        "status": "ACTIVE",
+        "bg_release_date": null
+      },
+      {
+        "bg_or_emd_id": "EMD-SBX2-001",
+        "entity_or_division_id": "ENT-SBX-01",
+        "project_id": "PRJ-SBX-2",
+        "instrument_type": "EMD",
+        "amount": "125000.00",
+        "issue_date": "2026-01-10",
+        "expiry_date": "2026-03-10",
+        "status": "RELEASED",
+        "bg_release_date": "2026-03-20"
+      }
+    ],
     "work_done_staging": [
       {
         "staging_id": "ad510881-edfc-51ed-b8a5-afa3fbcbc5df",
@@ -1698,6 +1834,44 @@
         "boq_item_code": "RCC-SLB-M25",
         "pour_date": "2026-10-21",
         "submitted_by_user_id": "03b42974-1c71-57c5-9447-309504fb6a8b"
+      }
+    ],
+    "cube_test_reminders": [
+      {
+        "reminder_id": "9f3bc431-41fc-55d7-9d31-07a468164878",
+        "project_id": "PRJ-SBX-2",
+        "pour_batch_id": "5c98e4a7-4430-558d-913e-0530da021e7f",
+        "test_age_days": 7,
+        "due_date": "2026-10-14",
+        "reminder_status": "RESULT_RECORDED",
+        "sent_at": "2026-10-14T08:00:00+05:30"
+      },
+      {
+        "reminder_id": "6c089db6-c259-5fe3-9b70-4a161832bc8e",
+        "project_id": "PRJ-SBX-2",
+        "pour_batch_id": "5c98e4a7-4430-558d-913e-0530da021e7f",
+        "test_age_days": 28,
+        "due_date": "2026-11-04",
+        "reminder_status": "RESULT_RECORDED",
+        "sent_at": "2026-11-04T08:00:00+05:30"
+      },
+      {
+        "reminder_id": "7625bcb2-e1fe-5735-acfa-b7a8df239c56",
+        "project_id": "PRJ-SBX-2",
+        "pour_batch_id": "51e2ca67-2f8b-5a35-bc3a-00be97e4304a",
+        "test_age_days": 7,
+        "due_date": "2026-10-28",
+        "reminder_status": "RESULT_RECORDED",
+        "sent_at": "2026-10-28T08:00:00+05:30"
+      },
+      {
+        "reminder_id": "bc45948d-7b5e-5d52-8f11-7506ba1bb0f2",
+        "project_id": "PRJ-SBX-2",
+        "pour_batch_id": "51e2ca67-2f8b-5a35-bc3a-00be97e4304a",
+        "test_age_days": 28,
+        "due_date": "2026-11-18",
+        "reminder_status": "SENT",
+        "sent_at": "2026-11-18T08:00:00+05:30"
       }
     ],
     "emb_entries": [
@@ -2346,6 +2520,788 @@
         "unit_conversion_factor": "1",
         "issued_qty_base_unit": "13.600",
         "timestamp": "2026-10-21T14:20:00+05:30"
+      }
+    ],
+    "attendance_staging": [
+      {
+        "staging_id": "c87ecad2-57e4-59cd-894d-4087fb7f0091",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "03b42974-1c71-57c5-9447-309504fb6a8b",
+        "attendance_date": "2026-10-14",
+        "employment_type": "SUBCONTRACTOR",
+        "subcontractor_id": "SC-03",
+        "trade": "MASON",
+        "morning_muster_headcount": 8,
+        "gate_biometric_headcount": null,
+        "wbs_allocated_headcount": 8,
+        "headcount_photo_proof": "headcount/PRJ-SBX-2/c87ecad2-57e4-59cd-894d-4087fb7f0091.jpg",
+        "shift_hours": "8",
+        "section_name": "hall gf brick wall",
+        "section_id": "SEC-H-GF",
+        "wbs_code": "WBS-H-GF-MAS",
+        "timestamp": "2026-10-14T08:30:00+05:30",
+        "entry_confirmation_status": "CONFIRMED"
+      },
+      {
+        "staging_id": "7a1a8b5e-ace9-5a77-b46d-baab3e1d3d3c",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "03b42974-1c71-57c5-9447-309504fb6a8b",
+        "attendance_date": "2026-10-21",
+        "employment_type": "IN_HOUSE_DAILY_WAGE",
+        "subcontractor_id": null,
+        "trade": "HELPER",
+        "morning_muster_headcount": 10,
+        "gate_biometric_headcount": null,
+        "wbs_allocated_headcount": 10,
+        "headcount_photo_proof": "headcount/PRJ-SBX-2/7a1a8b5e-ace9-5a77-b46d-baab3e1d3d3c.jpg",
+        "shift_hours": "8",
+        "section_name": "COMM-HALL-FF",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "timestamp": "2026-10-21T08:30:00+05:30",
+        "entry_confirmation_status": "CONFIRMED"
+      },
+      {
+        "staging_id": "ce07628a-f921-5618-9a37-6071a1115406",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "03b42974-1c71-57c5-9447-309504fb6a8b",
+        "attendance_date": "2026-11-18",
+        "employment_type": "SUBCONTRACTOR",
+        "subcontractor_id": "SC-01",
+        "trade": "CARPENTER",
+        "morning_muster_headcount": 14,
+        "gate_biometric_headcount": null,
+        "wbs_allocated_headcount": 12,
+        "headcount_photo_proof": "headcount/PRJ-SBX-2/ce07628a-f921-5618-9a37-6071a1115406.jpg",
+        "shift_hours": "8",
+        "section_name": "comm-hall ff",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "timestamp": "2026-11-18T08:30:00+05:30",
+        "entry_confirmation_status": "CONFIRMED"
+      }
+    ],
+    "attendance_register": [
+      {
+        "attendance_id": "f31e8e0f-5927-5113-a4ac-6e723b151312",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "c87ecad2-57e4-59cd-894d-4087fb7f0091",
+        "attendance_date": "2026-10-14",
+        "employment_type": "SUBCONTRACTOR",
+        "subcontractor_id": "SC-03",
+        "trade": "MASON",
+        "morning_muster_headcount": 8,
+        "gate_biometric_headcount": null,
+        "wbs_allocated_headcount": 8,
+        "headcount_photo_proof": "headcount/PRJ-SBX-2/c87ecad2-57e4-59cd-894d-4087fb7f0091.jpg",
+        "shift_hours": "8",
+        "section_id": "SEC-H-GF",
+        "wbs_code": "WBS-H-GF-MAS",
+        "timestamp": "2026-10-14T08:30:00+05:30"
+      },
+      {
+        "attendance_id": "5c4e065a-e6ed-5795-b9ec-03f8f482ff9d",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "7a1a8b5e-ace9-5a77-b46d-baab3e1d3d3c",
+        "attendance_date": "2026-10-21",
+        "employment_type": "IN_HOUSE_DAILY_WAGE",
+        "subcontractor_id": null,
+        "trade": "HELPER",
+        "morning_muster_headcount": 10,
+        "gate_biometric_headcount": null,
+        "wbs_allocated_headcount": 10,
+        "headcount_photo_proof": "headcount/PRJ-SBX-2/7a1a8b5e-ace9-5a77-b46d-baab3e1d3d3c.jpg",
+        "shift_hours": "8",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "timestamp": "2026-10-21T08:30:00+05:30"
+      },
+      {
+        "attendance_id": "a326fefa-a53a-5ab4-896a-aa682cccd821",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "ce07628a-f921-5618-9a37-6071a1115406",
+        "attendance_date": "2026-11-18",
+        "employment_type": "SUBCONTRACTOR",
+        "subcontractor_id": "SC-01",
+        "trade": "CARPENTER",
+        "morning_muster_headcount": 14,
+        "gate_biometric_headcount": null,
+        "wbs_allocated_headcount": 12,
+        "headcount_photo_proof": "headcount/PRJ-SBX-2/ce07628a-f921-5618-9a37-6071a1115406.jpg",
+        "shift_hours": "8",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "timestamp": "2026-11-18T08:30:00+05:30"
+      }
+    ],
+    "machinery_log_staging": [
+      {
+        "staging_id": "7566ebe3-97c8-5be9-86b6-072ac360cc0a",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "03b42974-1c71-57c5-9447-309504fb6a8b",
+        "log_date": "2026-10-12",
+        "asset_id": "AST-JCB-01",
+        "section_name": "COMM-HALL-FF",
+        "section_id": "SEC-H-FF",
+        "start_meter_reading": "3200.00",
+        "end_meter_reading": "3206.00",
+        "meter_photo": "meter/PRJ-SBX-2/7566ebe3-97c8-5be9-86b6-072ac360cc0a.jpg",
+        "idle_hours": "0",
+        "breakdown_hours": "0",
+        "diesel_issued_liters": "38.000",
+        "timestamp": "2026-10-12T17:00:00+05:30",
+        "entry_confirmation_status": "CONFIRMED"
+      },
+      {
+        "staging_id": "7f98d698-f1cb-55f1-aab7-4a3e58e0644d",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "03b42974-1c71-57c5-9447-309504fb6a8b",
+        "log_date": "2026-10-13",
+        "asset_id": "AST-JCB-01",
+        "section_name": "COMM-HALL-FF",
+        "section_id": "SEC-H-FF",
+        "start_meter_reading": "3206.00",
+        "end_meter_reading": "3213.50",
+        "meter_photo": "meter/PRJ-SBX-2/7f98d698-f1cb-55f1-aab7-4a3e58e0644d.jpg",
+        "idle_hours": "0",
+        "breakdown_hours": "0",
+        "diesel_issued_liters": "47.000",
+        "timestamp": "2026-10-13T17:00:00+05:30",
+        "entry_confirmation_status": "CONFIRMED"
+      },
+      {
+        "staging_id": "59cc7fb7-cd4f-5812-9e2d-d68d4cab834f",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "03b42974-1c71-57c5-9447-309504fb6a8b",
+        "log_date": "2026-10-14",
+        "asset_id": "AST-JCB-01",
+        "section_name": "COMM-HALL-FF",
+        "section_id": "SEC-H-FF",
+        "start_meter_reading": "3213.50",
+        "end_meter_reading": "3218.00",
+        "meter_photo": "meter/PRJ-SBX-2/59cc7fb7-cd4f-5812-9e2d-d68d4cab834f.jpg",
+        "idle_hours": "0",
+        "breakdown_hours": "0",
+        "diesel_issued_liters": "80.000",
+        "timestamp": "2026-10-14T17:00:00+05:30",
+        "entry_confirmation_status": "CONFIRMED"
+      }
+    ],
+    "machinery_logs": [
+      {
+        "log_id": "4deb4140-7d83-54fa-ae5c-bfe4e193b1b5",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "7566ebe3-97c8-5be9-86b6-072ac360cc0a",
+        "log_date": "2026-10-12",
+        "asset_id": "AST-JCB-01",
+        "section_id": "SEC-H-FF",
+        "start_meter_reading": "3200.00",
+        "end_meter_reading": "3206.00",
+        "meter_photo": "meter/PRJ-SBX-2/7566ebe3-97c8-5be9-86b6-072ac360cc0a.jpg",
+        "idle_hours": "0",
+        "breakdown_hours": "0",
+        "diesel_issued_liters": "38.000",
+        "fuel_liters_per_hour": "6.33",
+        "fuel_km_per_liter": null,
+        "fuel_anomaly_flag": false,
+        "timestamp": "2026-10-12T17:00:00+05:30"
+      },
+      {
+        "log_id": "9b1f5f42-ac08-53d1-b3c6-875a4790936e",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "7f98d698-f1cb-55f1-aab7-4a3e58e0644d",
+        "log_date": "2026-10-13",
+        "asset_id": "AST-JCB-01",
+        "section_id": "SEC-H-FF",
+        "start_meter_reading": "3206.00",
+        "end_meter_reading": "3213.50",
+        "meter_photo": "meter/PRJ-SBX-2/7f98d698-f1cb-55f1-aab7-4a3e58e0644d.jpg",
+        "idle_hours": "0",
+        "breakdown_hours": "0",
+        "diesel_issued_liters": "47.000",
+        "fuel_liters_per_hour": "6.27",
+        "fuel_km_per_liter": null,
+        "fuel_anomaly_flag": false,
+        "timestamp": "2026-10-13T17:00:00+05:30"
+      },
+      {
+        "log_id": "f7f57e35-f4e9-5b2f-9439-2d1823e2566c",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "59cc7fb7-cd4f-5812-9e2d-d68d4cab834f",
+        "log_date": "2026-10-14",
+        "asset_id": "AST-JCB-01",
+        "section_id": "SEC-H-FF",
+        "start_meter_reading": "3213.50",
+        "end_meter_reading": "3218.00",
+        "meter_photo": "meter/PRJ-SBX-2/59cc7fb7-cd4f-5812-9e2d-d68d4cab834f.jpg",
+        "idle_hours": "0",
+        "breakdown_hours": "0",
+        "diesel_issued_liters": "80.000",
+        "fuel_liters_per_hour": "17.78",
+        "fuel_km_per_liter": null,
+        "fuel_anomaly_flag": true,
+        "timestamp": "2026-10-14T17:00:00+05:30"
+      }
+    ],
+    "site_indent_staging": [
+      {
+        "staging_id": "1673ef6a-fa8f-530c-9f5f-b00d7122ca4c",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "03b42974-1c71-57c5-9447-309504fb6a8b",
+        "material_code": "M-FE500D",
+        "qty_needed": "6",
+        "unit": "TON",
+        "required_by_date": "2026-12-18",
+        "section_name": "COMM-HALL-FF",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "urgency_level": "URGENT",
+        "timestamp": "2026-12-09T16:00:00+05:30",
+        "entry_confirmation_status": "CONFIRMED"
+      },
+      {
+        "staging_id": "da59ede2-4251-5e45-9098-5fdaee30d566",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "03b42974-1c71-57c5-9447-309504fb6a8b",
+        "material_code": "M-OPC53",
+        "qty_needed": "400",
+        "unit": "BAGS",
+        "required_by_date": "2026-12-16",
+        "section_name": "comm hall ff",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "urgency_level": "NORMAL",
+        "timestamp": "2026-12-11T10:00:00+05:30",
+        "entry_confirmation_status": "PENDING"
+      }
+    ],
+    "site_indents": [
+      {
+        "indent_id": "2db15045-da3c-5062-b04f-602770df5a94",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "1673ef6a-fa8f-530c-9f5f-b00d7122ca4c",
+        "material_code": "M-FE500D",
+        "qty_needed": "6",
+        "unit": "TON",
+        "unit_conversion_factor": "1",
+        "qty_needed_base_unit": "6.000",
+        "required_by_date": "2026-12-18",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "urgency_level": "URGENT",
+        "draft_rfq_id": "RFQ-2DB15045DA",
+        "draft_po_id": "PO-DRAFT-2DB15045DA",
+        "timestamp": "2026-12-09T16:00:00+05:30"
+      }
+    ],
+    "hindrance_staging": [
+      {
+        "staging_id": "09f0c0e7-c345-5112-8709-ac086a5d5630",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "03b42974-1c71-57c5-9447-309504fb6a8b",
+        "section_name": "COMM-HALL-FF",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "hindrance_or_variation_type": "drawing_delay",
+        "responsibility_party": "CLIENT",
+        "start_time": "2026-11-10T09:00:00+05:30",
+        "end_time": "2026-11-10T17:00:00+05:30",
+        "downtime_hours": "8.00",
+        "variation_executed_qty": null,
+        "unit": null,
+        "supporting_instruction_ref": null,
+        "description_text": "Awaiting corrected beam schedule from client consultant",
+        "photo_proof": "hindrance/PRJ-SBX-2/09f0c0e7-c345-5112-8709-ac086a5d5630.jpg",
+        "gps_coords": null,
+        "weather_log": null,
+        "timestamp": "2026-11-10T17:00:00+05:30",
+        "entry_confirmation_status": "CONFIRMED"
+      },
+      {
+        "staging_id": "db3d4e6a-0fe0-5549-88f8-9083b63c765a",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "03b42974-1c71-57c5-9447-309504fb6a8b",
+        "section_name": "COMM-HALL-FF",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "hindrance_or_variation_type": "rain",
+        "responsibility_party": "WEATHER",
+        "start_time": "2026-11-10T12:00:00+05:30",
+        "end_time": "2026-11-10T15:00:00+05:30",
+        "downtime_hours": "3.00",
+        "variation_executed_qty": null,
+        "unit": null,
+        "supporting_instruction_ref": null,
+        "description_text": "Rain during the drawing hold (overlaps entry hA)",
+        "photo_proof": "hindrance/PRJ-SBX-2/db3d4e6a-0fe0-5549-88f8-9083b63c765a.jpg",
+        "gps_coords": null,
+        "weather_log": "Moderate rain 14 mm",
+        "timestamp": "2026-11-10T15:00:00+05:30",
+        "entry_confirmation_status": "CONFIRMED"
+      },
+      {
+        "staging_id": "6a4e9120-f1bf-5655-a749-64927eb73169",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "03b42974-1c71-57c5-9447-309504fb6a8b",
+        "section_name": "COMM-HALL-FF",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "hindrance_or_variation_type": "material_shortage",
+        "responsibility_party": "VENDOR",
+        "start_time": "2026-11-12T10:00:00+05:30",
+        "end_time": "2026-11-12T14:00:00+05:30",
+        "downtime_hours": "4.00",
+        "variation_executed_qty": null,
+        "unit": null,
+        "supporting_instruction_ref": null,
+        "description_text": "Vendor delayed cement delivery",
+        "photo_proof": "hindrance/PRJ-SBX-2/6a4e9120-f1bf-5655-a749-64927eb73169.jpg",
+        "gps_coords": null,
+        "weather_log": null,
+        "timestamp": "2026-11-12T14:00:00+05:30",
+        "entry_confirmation_status": "CONFIRMED"
+      },
+      {
+        "staging_id": "841ecc47-a68a-5a74-ab44-bd6468ee67c8",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "03b42974-1c71-57c5-9447-309504fb6a8b",
+        "section_name": "COMM-HALL-FF",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "hindrance_or_variation_type": "rain",
+        "responsibility_party": "WEATHER",
+        "start_time": "2026-11-14T14:00:00+05:30",
+        "end_time": "2026-11-14T16:30:00+05:30",
+        "downtime_hours": "2.50",
+        "variation_executed_qty": null,
+        "unit": null,
+        "supporting_instruction_ref": null,
+        "description_text": "Rain stopped plastering",
+        "photo_proof": "hindrance/PRJ-SBX-2/841ecc47-a68a-5a74-ab44-bd6468ee67c8.jpg",
+        "gps_coords": null,
+        "weather_log": "Heavy rain 31 mm",
+        "timestamp": "2026-11-14T16:30:00+05:30",
+        "entry_confirmation_status": "CONFIRMED"
+      },
+      {
+        "staging_id": "27b8f050-0c02-5b12-9c4d-9527ef97a4e8",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "03b42974-1c71-57c5-9447-309504fb6a8b",
+        "section_name": "COMM-HALL-FF",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "hindrance_or_variation_type": "client_extra",
+        "responsibility_party": "CLIENT",
+        "start_time": "2026-11-20T10:00:00+05:30",
+        "end_time": "2026-11-20T15:00:00+05:30",
+        "downtime_hours": "5.00",
+        "variation_executed_qty": "6.000",
+        "unit": "SQM",
+        "supporting_instruction_ref": "SI/MUN/2026/017",
+        "description_text": "Extra waterproofing in toilet slabs instructed by client",
+        "photo_proof": "hindrance/PRJ-SBX-2/27b8f050-0c02-5b12-9c4d-9527ef97a4e8.jpg",
+        "gps_coords": null,
+        "weather_log": null,
+        "timestamp": "2026-11-20T15:00:00+05:30",
+        "entry_confirmation_status": "CONFIRMED"
+      }
+    ],
+    "hindrance_log": [
+      {
+        "hindrance_id": "9b331532-1e8d-52c2-a4ae-8fe7a8d05089",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "09f0c0e7-c345-5112-8709-ac086a5d5630",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "hindrance_or_variation_type": "drawing_delay",
+        "responsibility_party": "CLIENT",
+        "start_time": "2026-11-10T09:00:00+05:30",
+        "end_time": "2026-11-10T17:00:00+05:30",
+        "downtime_hours": "8.00",
+        "variation_executed_qty": null,
+        "unit": null,
+        "supporting_instruction_ref": null,
+        "description_text": "Awaiting corrected beam schedule from client consultant",
+        "photo_proof": "hindrance/PRJ-SBX-2/09f0c0e7-c345-5112-8709-ac086a5d5630.jpg",
+        "gps_coords": null,
+        "weather_log": null,
+        "timestamp": "2026-11-10T17:00:00+05:30"
+      },
+      {
+        "hindrance_id": "cc820b3a-4587-5d56-bab4-052d7b20de1c",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "db3d4e6a-0fe0-5549-88f8-9083b63c765a",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "hindrance_or_variation_type": "rain",
+        "responsibility_party": "WEATHER",
+        "start_time": "2026-11-10T12:00:00+05:30",
+        "end_time": "2026-11-10T15:00:00+05:30",
+        "downtime_hours": "3.00",
+        "variation_executed_qty": null,
+        "unit": null,
+        "supporting_instruction_ref": null,
+        "description_text": "Rain during the drawing hold (overlaps entry hA)",
+        "photo_proof": "hindrance/PRJ-SBX-2/db3d4e6a-0fe0-5549-88f8-9083b63c765a.jpg",
+        "gps_coords": null,
+        "weather_log": "Moderate rain 14 mm",
+        "timestamp": "2026-11-10T15:00:00+05:30"
+      },
+      {
+        "hindrance_id": "b0d9201c-1bb6-5257-8fd9-25f6e1580d71",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "6a4e9120-f1bf-5655-a749-64927eb73169",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "hindrance_or_variation_type": "material_shortage",
+        "responsibility_party": "VENDOR",
+        "start_time": "2026-11-12T10:00:00+05:30",
+        "end_time": "2026-11-12T14:00:00+05:30",
+        "downtime_hours": "4.00",
+        "variation_executed_qty": null,
+        "unit": null,
+        "supporting_instruction_ref": null,
+        "description_text": "Vendor delayed cement delivery",
+        "photo_proof": "hindrance/PRJ-SBX-2/6a4e9120-f1bf-5655-a749-64927eb73169.jpg",
+        "gps_coords": null,
+        "weather_log": null,
+        "timestamp": "2026-11-12T14:00:00+05:30"
+      },
+      {
+        "hindrance_id": "afd26e1a-598f-53d2-9edf-35e7cb9fae6f",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "841ecc47-a68a-5a74-ab44-bd6468ee67c8",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "hindrance_or_variation_type": "rain",
+        "responsibility_party": "WEATHER",
+        "start_time": "2026-11-14T14:00:00+05:30",
+        "end_time": "2026-11-14T16:30:00+05:30",
+        "downtime_hours": "2.50",
+        "variation_executed_qty": null,
+        "unit": null,
+        "supporting_instruction_ref": null,
+        "description_text": "Rain stopped plastering",
+        "photo_proof": "hindrance/PRJ-SBX-2/841ecc47-a68a-5a74-ab44-bd6468ee67c8.jpg",
+        "gps_coords": null,
+        "weather_log": "Heavy rain 31 mm",
+        "timestamp": "2026-11-14T16:30:00+05:30"
+      },
+      {
+        "hindrance_id": "b9db9af5-612c-5954-b0d0-c83a75dbb31f",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "27b8f050-0c02-5b12-9c4d-9527ef97a4e8",
+        "section_id": "SEC-H-FF",
+        "wbs_code": "WBS-H-FF-STR",
+        "hindrance_or_variation_type": "client_extra",
+        "responsibility_party": "CLIENT",
+        "start_time": "2026-11-20T10:00:00+05:30",
+        "end_time": "2026-11-20T15:00:00+05:30",
+        "downtime_hours": "5.00",
+        "variation_executed_qty": "6.000",
+        "unit": "SQM",
+        "supporting_instruction_ref": "SI/MUN/2026/017",
+        "description_text": "Extra waterproofing in toilet slabs instructed by client",
+        "photo_proof": "hindrance/PRJ-SBX-2/27b8f050-0c02-5b12-9c4d-9527ef97a4e8.jpg",
+        "gps_coords": null,
+        "weather_log": null,
+        "timestamp": "2026-11-20T15:00:00+05:30"
+      }
+    ],
+    "variation_orders": [
+      {
+        "variation_order_id": "30220042-2851-5f3c-8ee8-ec03af752905",
+        "project_id": "PRJ-SBX-2",
+        "hindrance_id": "b9db9af5-612c-5954-b0d0-c83a75dbb31f",
+        "section_id": "SEC-H-FF",
+        "unbilled_extra_item_description": "Extra waterproofing in toilet slabs instructed by client",
+        "executed_qty": "6.000",
+        "unit": "SQM",
+        "supporting_instruction_ref": "SI/MUN/2026/017",
+        "variation_order_signed_rate": null,
+        "signed_by_user_id": null,
+        "signed_at": null
+      }
+    ],
+    "qa_qc_staging": [
+      {
+        "staging_id": "200ebf04-ccc6-54e1-977a-b62a353276a5",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "03b42974-1c71-57c5-9447-309504fb6a8b",
+        "section_name": "COMM-HALL-FF",
+        "section_id": "SEC-H-FF",
+        "boq_item_code": "RCC-SLB-M25",
+        "pour_batch_id": "5c98e4a7-4430-558d-913e-0530da021e7f",
+        "itp_checklist_responses": null,
+        "slump_mm": null,
+        "cube_test_age_days": 7,
+        "compressive_strength_mpa": "17.60",
+        "lab_slip_photo": "lab-slips/PRJ-SBX-2/200ebf04-ccc6-54e1-977a-b62a353276a5.jpg",
+        "timestamp": "2026-10-14T11:00:00+05:30",
+        "entry_confirmation_status": "CONFIRMED"
+      },
+      {
+        "staging_id": "278ad395-75b8-5dd0-88ba-f6e8e001ddc6",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "03b42974-1c71-57c5-9447-309504fb6a8b",
+        "section_name": "COMM-HALL-FF",
+        "section_id": "SEC-H-FF",
+        "boq_item_code": "RCC-SLB-M25",
+        "pour_batch_id": "5c98e4a7-4430-558d-913e-0530da021e7f",
+        "itp_checklist_responses": null,
+        "slump_mm": null,
+        "cube_test_age_days": 28,
+        "compressive_strength_mpa": "31.20",
+        "lab_slip_photo": "lab-slips/PRJ-SBX-2/278ad395-75b8-5dd0-88ba-f6e8e001ddc6.jpg",
+        "timestamp": "2026-11-04T11:00:00+05:30",
+        "entry_confirmation_status": "CONFIRMED"
+      },
+      {
+        "staging_id": "5eecd546-837f-52e6-8f26-55ab4a5e3ef2",
+        "project_id": "PRJ-SBX-2",
+        "submitted_by_user_id": "03b42974-1c71-57c5-9447-309504fb6a8b",
+        "section_name": "COMM-HALL-FF",
+        "section_id": "SEC-H-FF",
+        "boq_item_code": "RCC-SLB-M25",
+        "pour_batch_id": "51e2ca67-2f8b-5a35-bc3a-00be97e4304a",
+        "itp_checklist_responses": null,
+        "slump_mm": null,
+        "cube_test_age_days": 7,
+        "compressive_strength_mpa": "16.90",
+        "lab_slip_photo": "lab-slips/PRJ-SBX-2/5eecd546-837f-52e6-8f26-55ab4a5e3ef2.jpg",
+        "timestamp": "2026-10-28T11:00:00+05:30",
+        "entry_confirmation_status": "CONFIRMED"
+      }
+    ],
+    "qa_qc_checks": [
+      {
+        "qa_qc_check_id": "dc661fb3-8e61-5a1c-917e-a346bfd6d6d0",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "200ebf04-ccc6-54e1-977a-b62a353276a5",
+        "section_id": "SEC-H-FF",
+        "boq_item_code": "RCC-SLB-M25",
+        "pour_batch_id": "5c98e4a7-4430-558d-913e-0530da021e7f",
+        "itp_checklist_responses": null,
+        "slump_mm": null,
+        "cube_test_age_days": 7,
+        "compressive_strength_mpa": "17.60",
+        "target_characteristic_strength_mpa": "25",
+        "lab_slip_photo": "lab-slips/PRJ-SBX-2/200ebf04-ccc6-54e1-977a-b62a353276a5.jpg",
+        "early_age_low_flag": false,
+        "pass_fail_status": "PASS",
+        "ncr_id": null,
+        "ncr_closure_signoff": false,
+        "ncr_closed_by_user_id": null,
+        "ncr_closed_at": null,
+        "timestamp": "2026-10-14T11:00:00+05:30"
+      },
+      {
+        "qa_qc_check_id": "671d3eb2-15a1-5393-b042-75e1090e9bc1",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "278ad395-75b8-5dd0-88ba-f6e8e001ddc6",
+        "section_id": "SEC-H-FF",
+        "boq_item_code": "RCC-SLB-M25",
+        "pour_batch_id": "5c98e4a7-4430-558d-913e-0530da021e7f",
+        "itp_checklist_responses": null,
+        "slump_mm": null,
+        "cube_test_age_days": 28,
+        "compressive_strength_mpa": "31.20",
+        "target_characteristic_strength_mpa": "25",
+        "lab_slip_photo": "lab-slips/PRJ-SBX-2/278ad395-75b8-5dd0-88ba-f6e8e001ddc6.jpg",
+        "early_age_low_flag": false,
+        "pass_fail_status": "PASS",
+        "ncr_id": null,
+        "ncr_closure_signoff": false,
+        "ncr_closed_by_user_id": null,
+        "ncr_closed_at": null,
+        "timestamp": "2026-11-04T11:00:00+05:30"
+      },
+      {
+        "qa_qc_check_id": "f82571c6-6d17-5115-960d-398393eac666",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "5eecd546-837f-52e6-8f26-55ab4a5e3ef2",
+        "section_id": "SEC-H-FF",
+        "boq_item_code": "RCC-SLB-M25",
+        "pour_batch_id": "51e2ca67-2f8b-5a35-bc3a-00be97e4304a",
+        "itp_checklist_responses": null,
+        "slump_mm": null,
+        "cube_test_age_days": 7,
+        "compressive_strength_mpa": "16.90",
+        "target_characteristic_strength_mpa": "25",
+        "lab_slip_photo": "lab-slips/PRJ-SBX-2/5eecd546-837f-52e6-8f26-55ab4a5e3ef2.jpg",
+        "early_age_low_flag": false,
+        "pass_fail_status": "PASS",
+        "ncr_id": null,
+        "ncr_closure_signoff": false,
+        "ncr_closed_by_user_id": null,
+        "ncr_closed_at": null,
+        "timestamp": "2026-10-28T11:00:00+05:30"
+      }
+    ],
+    "vendor_invoices": [
+      {
+        "vendor_invoice_id": "2b565bf8-3403-58b2-8906-2da9cd23b892",
+        "project_id": "PRJ-SBX-2",
+        "vendor_id": "V-001",
+        "vendor_invoice_no": "INV-SCT-1004",
+        "invoice_category": "MATERIAL",
+        "po_number": "PO-SBX2-007",
+        "challan_no": "SCT/2610/0217",
+        "asset_id": null,
+        "subcontractor_id": null,
+        "material_code": "M-OPC53",
+        "invoice_date": "2026-10-08",
+        "invoice_qty": "200",
+        "invoice_amount": "78000.00",
+        "gst_amount": "14040.00",
+        "vendor_quote_rates": "390.00",
+        "gst_180_day_itc_due_date": "2027-04-06",
+        "three_way_match_status": "MATCHED",
+        "match_detail": {
+          "qty_delta": "0.000",
+          "rate_delta": "0.00",
+          "amount_delta": "0.00",
+          "reasons": []
+        },
+        "invoice_approval_status": "PENDING",
+        "approved_by_user_id": null,
+        "approved_at": null,
+        "resolution_note": null,
+        "recorded_by_user_id": "b115efd6-20b5-5b73-a79b-925ab4cbcafc"
+      },
+      {
+        "vendor_invoice_id": "896f9cef-7d92-54dd-a0e1-a5a691f2dd92",
+        "project_id": "PRJ-SBX-2",
+        "vendor_id": "V-005",
+        "vendor_invoice_no": "INV-RENT-JCB-10",
+        "invoice_category": "RENTAL",
+        "po_number": null,
+        "challan_no": null,
+        "asset_id": "AST-JCB-01",
+        "subcontractor_id": null,
+        "material_code": null,
+        "invoice_date": "2026-10-20",
+        "invoice_qty": "20",
+        "invoice_amount": "22000.00",
+        "gst_amount": "3960.00",
+        "vendor_quote_rates": "1100.00",
+        "gst_180_day_itc_due_date": "2027-04-18",
+        "three_way_match_status": "QTY_MISMATCH",
+        "match_detail": {
+          "qty_delta": "2.000",
+          "rate_delta": "0.00",
+          "amount_delta": "0.00",
+          "reasons": [
+            "EXCEEDS_LOGGED_UNITS"
+          ]
+        },
+        "invoice_approval_status": "PENDING",
+        "approved_by_user_id": null,
+        "approved_at": null,
+        "resolution_note": null,
+        "recorded_by_user_id": "b115efd6-20b5-5b73-a79b-925ab4cbcafc"
+      },
+      {
+        "vendor_invoice_id": "c0e2fbae-7e85-5615-b0e6-a29fd90dff4f",
+        "project_id": "PRJ-SBX-2",
+        "vendor_id": "V-005",
+        "vendor_invoice_no": "INV-LAB-2611",
+        "invoice_category": "SERVICE",
+        "po_number": null,
+        "challan_no": null,
+        "asset_id": null,
+        "subcontractor_id": null,
+        "material_code": null,
+        "invoice_date": "2026-11-05",
+        "invoice_qty": null,
+        "invoice_amount": "12000.00",
+        "gst_amount": "2160.00",
+        "vendor_quote_rates": null,
+        "gst_180_day_itc_due_date": "2027-05-04",
+        "three_way_match_status": null,
+        "match_detail": null,
+        "invoice_approval_status": "PENDING",
+        "approved_by_user_id": null,
+        "approved_at": null,
+        "resolution_note": null,
+        "recorded_by_user_id": "b115efd6-20b5-5b73-a79b-925ab4cbcafc"
+      }
+    ],
+    "subcontractor_advances": [
+      {
+        "advance_id": "60c22809-49d5-51fe-8494-34b437dbf36c",
+        "project_id": "PRJ-SBX-2",
+        "subcontractor_id": "SC-02",
+        "transaction_date": "2026-10-10",
+        "subcontractor_advance_paid": "25000.00",
+        "reference_doc_no": "ADV-SBX2-001"
+      }
+    ],
+    "site_petty_cash_expenses": [
+      {
+        "expense_id": "3c8d9fda-5c5a-5548-98c5-205438ab6b92",
+        "project_id": "PRJ-SBX-2",
+        "transaction_date": "2026-10-09",
+        "site_petty_cash_expense": "3150.00",
+        "section_id": null,
+        "description": "Cube moulds cleaning and curing hose",
+        "reference_doc_no": "PC-SBX2-001"
+      }
+    ],
+    "treasury_transactions": [
+      {
+        "transaction_id": "8bc837f0-47ce-5d0b-a3d0-1bdab5806e71",
+        "project_id": "PRJ-SBX-2",
+        "transaction_date": "2026-11-12",
+        "reference_doc_no": "BANK-REC-SBX2-001",
+        "bank_receipt_amount": "1200000.00",
+        "bank_payment_amount": "0",
+        "cc_od_drawn_amount": "0",
+        "client_advance_received": "0",
+        "retention_released_amount": "0",
+        "retention_release_date": null
+      },
+      {
+        "transaction_id": "cb161458-4441-5d66-a17d-bf1717828002",
+        "project_id": "PRJ-SBX-2",
+        "transaction_date": "2026-11-30",
+        "reference_doc_no": "BANK-REC-SBX2-002",
+        "bank_receipt_amount": "50000.00",
+        "bank_payment_amount": "0",
+        "cc_od_drawn_amount": "0",
+        "client_advance_received": "0",
+        "retention_released_amount": "50000.00",
+        "retention_release_date": "2026-11-30"
+      }
+    ],
+    "bar_bending_schedules": [
+      {
+        "project_id": "PRJ-SBX-2",
+        "bbs_id": "BBS-FF-001",
+        "section_id": "SEC-H-FF",
+        "boq_item_code": "STL-FE500D",
+        "bar_diameter_mm": "20",
+        "cutting_length_m": "7.500",
+        "bar_count": 80,
+        "theoretical_steel_weight_kg": "1481.481"
+      }
+    ],
+    "survey_cross_sections": [
+      {
+        "project_id": "PRJ-SBX-2",
+        "chainage_or_section": "CH-0+000",
+        "initial_ground_level": "55.400",
+        "design_level": "54.900",
+        "cut_volume_cum": "18.500",
+        "fill_volume_cum": "0.000"
+      },
+      {
+        "project_id": "PRJ-SBX-2",
+        "chainage_or_section": "CH-0+025",
+        "initial_ground_level": "54.300",
+        "design_level": "54.900",
+        "cut_volume_cum": "0.000",
+        "fill_volume_cum": "22.750"
       }
     ]
   }

@@ -6,7 +6,8 @@ from app.db import acting_as, fetch_one
 from app.integrations.storage import MediaStorage
 from app.services.common import STAGING_TABLES
 
-PHOTO_COLUMNS = {"WD": "live_photo_proof", "IN": "challan_photo"}
+PHOTO_COLUMNS = {"WD": "live_photo_proof", "IN": "challan_photo", "AT": "headcount_photo_proof", "PM": "meter_photo",
+                 "HV": "photo_proof", "QC": "lab_slip_photo"}
 
 
 def signed_media_url(conn, storage: MediaStorage, viewer_user_id: UUID, stream: str, staging_id: UUID,

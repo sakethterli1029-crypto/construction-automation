@@ -42,6 +42,7 @@ def open_pours(conn, project_id: str, section_id: str, age: int, boq_item_code: 
           AND NOT EXISTS (SELECT 1 FROM public.qa_qc_staging q
                           WHERE q.pour_batch_id = p.pour_batch_id AND q.cube_test_age_days = %(a)s
                             AND q.compressive_strength_mpa IS NOT NULL
+                            AND q.entry_confirmation_status <> 'REJECTED'
                             AND (%(x)s::uuid IS NULL OR q.staging_id <> %(x)s))
         ORDER BY p.pour_date, p.pour_batch_id""",
                      {"p": project_id, "s": section_id, "b": boq_item_code, "a": age, "x": exclude_staging_id})
@@ -64,7 +65,9 @@ def _preview(conn, row: dict) -> list:
     if result.early_age_low_flag:
         return [f"⚠ {row['compressive_strength_mpa']} MPa at {row['cube_test_age_days']} days looks low "
                 f"against the {target} MPa target. The final result decides."]
-    return [f"Target {target} MPa: OK so far."]
+    if result.is_final_age:
+        return [f"Meets the {target} MPa target."]
+    return [f"Early-age result is above the usual range for the {target} MPa target."]
 
 
 def build_card(conn, row: dict):

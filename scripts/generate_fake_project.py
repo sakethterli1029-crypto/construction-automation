@@ -31,7 +31,14 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from app.engine.eot import downtime_hours  # noqa: E402
+from app.engine.engineering import theoretical_steel_weight_kg  # noqa: E402
+from app.engine.fuel import fuel_efficiency  # noqa: E402
+from app.engine.invoice_match import (  # noqa: E402
+    gst_180_day_itc_due_date, match_material_invoice, match_rental_invoice, rental_billable_units,
+)
 from app.engine.measurement import compute_line_qty  # noqa: E402
+from app.engine.qaqc import cube_result_status  # noqa: E402
 from app.engine.units import normalize_to_base_unit  # noqa: E402
 from app.models import (  # noqa: E402
     TABLE_ORDER, CustomSection, CutoverMaterialBaseline, CutoverProjectBaseline,
@@ -40,6 +47,10 @@ from app.models import (  # noqa: E402
     MaterialIssueStaging, MaterialReceipt, MaterialUnitConversion, PourBatch, Project, ProjectSubcontractor,
     PurchaseOrder, PurchaseOrderLine, SectionBoqAllocation, Subcontractor, SubcontractorWorkRate,
     UserProjectAssignment, UserRole, Vendor, WbsActivity, WbsDependency, WorkDoneStaging,
+    AttendanceRegister, AttendanceStaging, BankInstrument, BarBendingSchedule, CubeTestReminder, HindranceLog,
+    HindranceStaging, ItpQualityBaseline, MachineryAsset, MachineryLog, MachineryLogStaging, QaQcCheck, QaQcStaging,
+    SitePettyCashExpense, SiteIndent, SiteIndentStaging, SubcontractorAdvance, SurveyCrossSection, TradeWageRate,
+    TreasuryTransaction, VariationOrder, VendorInvoice,
 )
 from app.models.common import TableModel  # noqa: E402
 
@@ -105,6 +116,18 @@ SUBCONTRACTORS = [
     ("SC-02", "Sandbox Bar Benders"),
     ("SC-03", "Sandbox Masonry Gang"),
     ("SC-04", "Sandbox Plaster & Finishes"),
+]
+
+ASSETS = [
+    dict(asset_id="AST-EXC-01", asset_name="Hydraulic excavator 20T (owned)", asset_type="EXCAVATOR",
+         ownership_type="owned", owned_asset_daily_cost=D("18000.00"), meter_unit="HOURS",
+         standard_fuel_liters_per_hour=D("12.000")),
+    dict(asset_id="AST-TIP-01", asset_name="Tipper truck 10 cum (rented)", asset_type="TIPPER",
+         ownership_type="rented", rental_billing_basis="DAILY", rental_rate=D("6500.00"), meter_unit="KM",
+         standard_km_per_liter=D("3.500"), vendor_id="V-005"),
+    dict(asset_id="AST-JCB-01", asset_name="JCB backhoe loader (rented)", asset_type="BACKHOE",
+         ownership_type="rented", rental_billing_basis="HOURLY", rental_rate=D("1100.00"), meter_unit="HOURS",
+         standard_fuel_liters_per_hour=D("6.500"), vendor_id="V-005"),
 ]
 
 # ---------------------------------------------------------------------------
@@ -175,6 +198,8 @@ def build_shared() -> Fixture:
                       gstin=gstin, credit_days=credit))
     for sid, name in SUBCONTRACTORS:
         fx.add(Subcontractor(subcontractor_id=sid, entity_or_division_id=ENTITY_ID, subcontractor_name=name))
+    for asset in ASSETS:
+        fx.add(MachineryAsset(entity_or_division_id=ENTITY_ID, **asset))
     return fx
 
 
@@ -560,6 +585,226 @@ class ProjectBuilder:
                 issued_qty_base_unit=normalize_to_base_unit(D(i["qty"]), factor), timestamp=i["ts"],
             ))
 
+    # -- Streams #3-#7, QA/QC lock, commercial & treasury, engineering imports (Slice 4A) -------------------
+    def _wbs(self, sid, pkg):
+        return self.wbs_by_section_pkg.get((sid, pkg)) if sid and pkg else None
+
+    def build_ops(self) -> None:
+        ops = self.spec.get("ops")
+        if not ops:
+            return
+        self._wage_cards(ops)
+        self._attendance(ops)
+        self._machinery(ops)
+        self._indents(ops)
+        self._hindrances(ops)
+        self._quality(ops)
+        self._commercial(ops)
+        self._engineering(ops)
+
+    def _wage_cards(self, ops) -> None:
+        for trade, rate in ops["wage_cards"]:
+            self.fx.add(TradeWageRate(project_id=self.pid, trade=trade, standard_daily_wage_rate=D(rate)))
+
+    def _attendance(self, ops) -> None:
+        for a in ops["attendance"]:
+            staging_id = uid(f"att:{self.pid}:{a['key']}")
+            confirmed = a.get("state", "CONFIRMED") == "CONFIRMED"
+            common = dict(
+                project_id=self.pid, attendance_date=a["date"], employment_type=a["emp"],
+                subcontractor_id=a.get("sub"), trade=a["trade"], morning_muster_headcount=a["muster"],
+                gate_biometric_headcount=a.get("bio"), wbs_allocated_headcount=a["alloc"],
+                headcount_photo_proof=f"headcount/{self.pid}/{staging_id}.jpg", shift_hours=D(a.get("shift", "8")),
+                wbs_code=self._wbs(a["section"], a.get("pkg")), timestamp=a["ts"])
+            self.fx.add(AttendanceStaging(
+                staging_id=staging_id, submitted_by_user_id=USER_IDS[a["by"]], section_name=a["typed"],
+                section_id=a["section"], entry_confirmation_status="CONFIRMED" if confirmed else "PENDING", **common))
+            if confirmed:
+                self.fx.add(AttendanceRegister(attendance_id=uid(f"attreg:{self.pid}:{a['key']}"),
+                                               staging_id=staging_id, section_id=a["section"], **common))
+
+    def _machinery(self, ops) -> None:
+        assets = {a["asset_id"]: a for a in ASSETS}
+        for m in ops["machinery"]:
+            staging_id = uid(f"mlog:{self.pid}:{m['key']}")
+            asset = assets[m["asset"]]
+            confirmed = m.get("state", "CONFIRMED") == "CONFIRMED"
+            start, end, diesel = D(m["start"]), D(m["end"]), D(m["diesel"])
+            common = dict(project_id=self.pid, log_date=m["date"], asset_id=m["asset"], start_meter_reading=start,
+                          end_meter_reading=end, meter_photo=f"meter/{self.pid}/{staging_id}.jpg",
+                          idle_hours=D(m.get("idle", "0")), breakdown_hours=D(m.get("breakdown", "0")),
+                          diesel_issued_liters=diesel, timestamp=m["ts"])
+            self.fx.add(MachineryLogStaging(
+                staging_id=staging_id, submitted_by_user_id=USER_IDS[m["by"]], section_name=m["typed"],
+                section_id=m["section"], entry_confirmation_status="CONFIRMED" if confirmed else "PENDING", **common))
+            if confirmed:
+                eff = fuel_efficiency(asset["meter_unit"], start, end, diesel,
+                                      asset.get("standard_fuel_liters_per_hour"), asset.get("standard_km_per_liter"))
+                self.fx.add(MachineryLog(
+                    log_id=uid(f"mlogl:{self.pid}:{m['key']}"), staging_id=staging_id, section_id=m["section"],
+                    fuel_liters_per_hour=eff.fuel_liters_per_hour, fuel_km_per_liter=eff.fuel_km_per_liter,
+                    fuel_anomaly_flag=eff.fuel_anomaly_flag, **common))
+                assert eff.fuel_anomaly_flag == m.get("anomaly", False), f"fuel anomaly flag mismatch {m['key']}"
+
+    def _indents(self, ops) -> None:
+        for i in ops["indents"]:
+            staging_id = uid(f"ind:{self.pid}:{i['key']}")
+            confirmed = i.get("state", "CONFIRMED") == "CONFIRMED"
+            common = dict(project_id=self.pid, material_code=i["material"], qty_needed=D(i["qty"]), unit=i["unit"],
+                          required_by_date=i["needed_by"], wbs_code=self._wbs(i["section"], i.get("pkg")),
+                          urgency_level=i.get("urgency", "NORMAL"), timestamp=i["ts"])
+            self.fx.add(SiteIndentStaging(
+                staging_id=staging_id, submitted_by_user_id=USER_IDS[i["by"]], section_name=i["typed"],
+                section_id=i["section"], entry_confirmation_status="CONFIRMED" if confirmed else "PENDING", **common))
+            if confirmed:
+                factor = self.conversions[i["material"]][i["unit"]]
+                indent_id = uid(f"indent:{self.pid}:{i['key']}")
+                self.fx.add(SiteIndent(
+                    indent_id=indent_id, staging_id=staging_id, section_id=i["section"], unit_conversion_factor=factor,
+                    qty_needed_base_unit=normalize_to_base_unit(D(i["qty"]), factor),
+                    draft_rfq_id=f"RFQ-{indent_id.hex[:10].upper()}", draft_po_id=f"PO-DRAFT-{indent_id.hex[:10].upper()}",
+                    **common))
+
+    def _hindrances(self, ops) -> None:
+        for h in ops["hindrances"]:
+            staging_id = uid(f"hind:{self.pid}:{h['key']}")
+            confirmed = h.get("state", "CONFIRMED") == "CONFIRMED"
+            hours = downtime_hours(h["start"], h["end"])
+            vqty = D(h["vqty"]) if h.get("vqty") else None
+            common = dict(project_id=self.pid, hindrance_or_variation_type=h["type"],
+                          responsibility_party=h["party"], start_time=h["start"], end_time=h["end"],
+                          downtime_hours=hours, variation_executed_qty=vqty, unit=h.get("vunit"),
+                          supporting_instruction_ref=h.get("vref"), description_text=h["desc"],
+                          photo_proof=f"hindrance/{self.pid}/{staging_id}.jpg", weather_log=h.get("weather"),
+                          wbs_code=self._wbs(h["section"], h.get("pkg")), timestamp=h["end"])
+            self.fx.add(HindranceStaging(
+                staging_id=staging_id, submitted_by_user_id=USER_IDS[h["by"]], section_name=h["typed"],
+                section_id=h["section"], entry_confirmation_status="CONFIRMED" if confirmed else "PENDING", **common))
+            if confirmed:
+                hid = uid(f"hindrance:{self.pid}:{h['key']}")
+                self.fx.add(HindranceLog(hindrance_id=hid, staging_id=staging_id, section_id=h["section"], **common))
+                if h["type"] == "client_extra" and vqty is not None:
+                    self.fx.add(VariationOrder(
+                        variation_order_id=uid(f"vo:{self.pid}:{h['key']}"), project_id=self.pid, hindrance_id=hid,
+                        section_id=h["section"], unbilled_extra_item_description=h["desc"], executed_qty=vqty,
+                        unit=h["vunit"], supporting_instruction_ref=h.get("vref")))
+
+    def _quality(self, ops) -> None:
+        itp = {}
+        for code, item in self.boq.items():
+            if code.startswith("RCC-"):
+                grade = int(code.rsplit("-M", 1)[1])
+                itp[code] = ItpQualityBaseline(project_id=self.pid, boq_item_code=code,
+                                               mandatory_checklist_id="ITP-RCC-01", cube_test_required_flag=True,
+                                               test_intervals_days=[7, 28],
+                                               target_characteristic_strength_mpa=D(grade))
+            elif code.startswith("PCC-"):
+                itp[code] = ItpQualityBaseline(project_id=self.pid, boq_item_code=code,
+                                               mandatory_checklist_id="ITP-PCC-01", cube_test_required_flag=False)
+        self.fx.add(*itp.values())
+        recorded = {}
+        for q in ops["quality"]:
+            staging_id = uid(f"qaqc:{self.pid}:{q['key']}")
+            confirmed = q.get("state", "CONFIRMED") == "CONFIRMED"
+            pour = self.pours[q["pour"]] if q.get("pour") else None
+            strength = D(q["strength"]) if q.get("strength") else None
+            common = dict(project_id=self.pid, boq_item_code=q["boq"], pour_batch_id=pour,
+                          itp_checklist_responses=q.get("checklist"),
+                          slump_mm=D(q["slump"]) if q.get("slump") else None, cube_test_age_days=q.get("age"),
+                          compressive_strength_mpa=strength, lab_slip_photo=f"lab-slips/{self.pid}/{staging_id}.jpg",
+                          timestamp=q["ts"])
+            self.fx.add(QaQcStaging(
+                staging_id=staging_id, submitted_by_user_id=USER_IDS[q["by"]], section_name=q["typed"],
+                section_id=q["section"], entry_confirmation_status="CONFIRMED" if confirmed else "PENDING", **common))
+            if not confirmed:
+                continue
+            target, status, early_low = None, "PASS", False
+            if strength is not None:
+                target = itp[q["boq"]].target_characteristic_strength_mpa
+                result = cube_result_status(strength, target, q["age"], itp[q["boq"]].test_intervals_days)
+                status, early_low = result.pass_fail_status, result.early_age_low_flag
+                recorded[(pour, q["age"])] = q["ts"]
+            assert status == q.get("expect", "PASS"), f"unexpected cube verdict for {q['key']}"
+            self.fx.add(QaQcCheck(
+                qa_qc_check_id=uid(f"qacheck:{self.pid}:{q['key']}"), staging_id=staging_id, section_id=q["section"],
+                target_characteristic_strength_mpa=target, early_age_low_flag=early_low, pass_fail_status=status,
+                ncr_id=f"NCR-{staging_id.hex[:10].upper()}" if status == "FAIL" else None, **common))
+        # Day 7 / Day 28 reminders for every pour: recorded, already sent (overdue) or still scheduled
+        today = ops["as_of_date"]
+        for pour_row in list(self.fx.rows["pour_batches"]):
+            for age in (7, 28):
+                due = pour_row.pour_date + timedelta(days=age)
+                reminder = dict(reminder_id=uid(f"cube-reminder:{pour_row.pour_batch_id}:{age}"),
+                                project_id=self.pid, pour_batch_id=pour_row.pour_batch_id, test_age_days=age,
+                                due_date=due)
+                if (pour_row.pour_batch_id, age) in recorded:
+                    self.fx.add(CubeTestReminder(reminder_status="RESULT_RECORDED",
+                                                 sent_at=datetime.combine(due, time(8, 0), IST), **reminder))
+                elif due < today:
+                    self.fx.add(CubeTestReminder(reminder_status="SENT",
+                                                 sent_at=datetime.combine(due, time(8, 0), IST), **reminder))
+                else:
+                    self.fx.add(CubeTestReminder(**reminder))
+
+    def _commercial(self, ops) -> None:
+        receipts = {(r.vendor_id, r.challan_no, r.material_code): r for r in self.fx.rows["material_receipts"]}
+        logs = defaultdict(list)
+        for lg in self.fx.rows["machinery_logs"]:
+            logs[lg.asset_id].append(lg)
+        assets = {a["asset_id"]: a for a in ASSETS}
+        po_lines = {(ln.po_number, ln.material_code): ln for ln in self.fx.rows["purchase_order_lines"]}
+        for v in ops["invoices"]:
+            cat, qty, rate = v["cat"], D(v["qty"]) if v.get("qty") else None, D(v["rate"]) if v.get("rate") else None
+            amount = q2(qty * rate) if qty is not None and rate is not None else D(v["amount"])
+            gst = q2(amount * D(v.get("gst_pct", "18")) / 100)
+            result = None
+            if cat == "MATERIAL":
+                rcpt = receipts.get((v["vendor"], v["challan"], v["material"]))
+                line = po_lines[(v["po"], v["material"])]
+                result = match_material_invoice(qty, rate, amount, rcpt.received_qty_base_unit if rcpt else D(0),
+                                                line.po_unit_rate, line.po_qty)
+            elif cat == "RENTAL":
+                a = assets[v["asset"]]
+                units = rental_billable_units(a["rental_billing_basis"], a["meter_unit"],
+                                              [(lg.log_date, lg.start_meter_reading, lg.end_meter_reading)
+                                               for lg in logs[v["asset"]]])
+                result = match_rental_invoice(qty, rate, amount, a["rental_rate"], units)
+            status = result.three_way_match_status if result else None
+            assert status == v.get("expect"), f"invoice {v['no']} matched as {status}"
+            approved = v.get("approved", False)
+            self.fx.add(VendorInvoice(
+                vendor_invoice_id=uid(f"vinv:{self.pid}:{v['no']}"), project_id=self.pid, vendor_id=v["vendor"],
+                vendor_invoice_no=v["no"], invoice_category=cat, po_number=v.get("po"), challan_no=v.get("challan"),
+                asset_id=v.get("asset"), subcontractor_id=v.get("sub"), material_code=v.get("material"),
+                invoice_date=v["date"], invoice_qty=qty, invoice_amount=amount, gst_amount=gst,
+                vendor_quote_rates=rate, gst_180_day_itc_due_date=gst_180_day_itc_due_date(v["date"]),
+                three_way_match_status=status,
+                match_detail=None if result is None else {
+                    "qty_delta": str(result.qty_delta), "rate_delta": str(result.rate_delta),
+                    "amount_delta": str(result.amount_delta), "reasons": list(result.reasons)},
+                invoice_approval_status="APPROVED" if approved else "PENDING",
+                approved_by_user_id=USER_IDS["BE-01"] if approved else None,
+                approved_at=datetime.combine(v["date"] + timedelta(days=2), time(16, 0), IST) if approved else None,
+                recorded_by_user_id=USER_IDS["BE-01"]))
+        for b in ops["bank_instruments"]:
+            self.fx.add(BankInstrument(entity_or_division_id=ENTITY_ID, project_id=self.pid, **b))
+        for n, a in enumerate(ops["sub_advances"], 1):
+            self.fx.add(SubcontractorAdvance(advance_id=uid(f"sadv:{self.pid}:{n}"), project_id=self.pid, **a))
+        for n, p in enumerate(ops["petty_cash"], 1):
+            self.fx.add(SitePettyCashExpense(expense_id=uid(f"petty:{self.pid}:{n}"), project_id=self.pid, **p))
+        for n, t in enumerate(ops["treasury"], 1):
+            self.fx.add(TreasuryTransaction(transaction_id=uid(f"treas:{self.pid}:{n}"), project_id=self.pid, **t))
+
+    def _engineering(self, ops) -> None:
+        for b in ops["bbs"]:
+            dia, length, count = D(b["dia"]), D(b["length"]), b["count"]
+            self.fx.add(BarBendingSchedule(
+                project_id=self.pid, bbs_id=b["id"], section_id=b["section"], boq_item_code=b["boq"],
+                bar_diameter_mm=dia, cutting_length_m=length, bar_count=count,
+                theoretical_steel_weight_kg=theoretical_steel_weight_kg(dia, length, count)))
+        for s in ops["survey"]:
+            self.fx.add(SurveyCrossSection(project_id=self.pid, **s))
+
     def build(self) -> Fixture:
         self.build_project()
         self.build_boq_and_sections()
@@ -569,6 +814,7 @@ class ProjectBuilder:
         self.build_cutover()
         self.build_work_done()
         self.build_material_flows()
+        self.build_ops()
         return self.fx
 
 
@@ -959,10 +1205,219 @@ def sandbox_2_spec() -> dict:
 
 
 # ---------------------------------------------------------------------------
+# Slice 4A operational data (Streams #3-#7, QA/QC, commercial, engineering)
+# ---------------------------------------------------------------------------
+WAGE_CARDS = [("MASON", "900.00"), ("HELPER", "600.00"), ("BAR_BENDER", "850.00"), ("CARPENTER", "880.00")]
+
+
+def sandbox_1_ops() -> dict:
+    FDN = "SEC-A-FDN"
+    return dict(
+        as_of_date=date(2026, 12, 12), wage_cards=WAGE_CARDS,
+        attendance=[
+            dict(key="a01", date=date(2026, 12, 3), emp="SUBCONTRACTOR", sub="SC-01", trade="CARPENTER", muster=12,
+                 alloc=10, bio=11, section=FDN, typed="BLOCK-A-FDN", pkg="STR", ts=ist(2026, 12, 3, 8, 30), by="SUP-01"),
+            dict(key="a02", date=date(2026, 12, 4), emp="SUBCONTRACTOR", sub="SC-02", trade="BAR_BENDER", muster=6,
+                 alloc=6, section=FDN, typed="blk-A fdn", pkg="STR", ts=ist(2026, 12, 4, 8, 30), by="SUP-01"),
+            dict(key="a03", date=date(2026, 12, 4), emp="IN_HOUSE_DAILY_WAGE", trade="HELPER", muster=15, alloc=15,
+                 section=FDN, typed="BLOCK-A-FDN", pkg="STR", ts=ist(2026, 12, 4, 8, 35), by="SUP-01"),
+            dict(key="a04", date=date(2026, 12, 11), emp="IN_HOUSE_DAILY_WAGE", trade="MASON", muster=8, alloc=8,
+                 section=FDN, typed="BLOCK-A-FDN", pkg="EWK", ts=ist(2026, 12, 11, 8, 40), by="SUP-01", state="PENDING"),
+        ],
+        machinery=[
+            dict(key="m01", asset="AST-EXC-01", date=date(2026, 11, 6), start="1000.00", end="1006.50", diesel="78.000",
+                 section=FDN, typed="BLOCK-A-FDN", ts=ist(2026, 11, 6, 17, 15), by="OP-01"),
+            dict(key="m02", asset="AST-EXC-01", date=date(2026, 11, 14), start="1006.50", end="1012.50",
+                 diesel="74.000", section=FDN, typed="BLOCK-A-FDN", ts=ist(2026, 11, 14, 17, 10), by="OP-01"),
+            dict(key="m03", asset="AST-EXC-01", date=date(2026, 11, 15), start="1012.50", end="1016.50",
+                 diesel="72.000", section=FDN, typed="BLOCK-A-FDN", ts=ist(2026, 11, 15, 17, 10), by="OP-01",
+                 anomaly=True),
+            dict(key="t01", asset="AST-TIP-01", date=date(2026, 11, 24), start="5000.00", end="5120.00",
+                 diesel="34.000", section=FDN, typed="BLOCK-A-FDN", ts=ist(2026, 11, 24, 18, 0), by="OP-01"),
+            dict(key="t02", asset="AST-TIP-01", date=date(2026, 11, 25), start="5120.00", end="5236.00",
+                 diesel="33.500", section=FDN, typed="BLOCK-A-FDN", ts=ist(2026, 11, 25, 18, 0), by="OP-01"),
+            dict(key="t03", asset="AST-TIP-01", date=date(2026, 11, 27), start="5236.00", end="5340.00",
+                 diesel="30.000", section=FDN, typed="BLOCK-A-FDN", ts=ist(2026, 11, 27, 18, 0), by="OP-01"),
+            dict(key="m04", asset="AST-EXC-01", date=date(2026, 12, 10), start="1016.50", end="1021.00",
+                 diesel="55.000", section=FDN, typed="BLOCK-A-FDN", ts=ist(2026, 12, 10, 17, 30), by="OP-01",
+                 state="PENDING"),
+        ],
+        indents=[
+            dict(key="n01", material="M-OPC53", qty="500", unit="BAGS", needed_by=date(2026, 12, 15), section=FDN,
+                 typed="BLOCK-A-FDN", pkg="STR", urgency="URGENT", ts=ist(2026, 12, 10, 16, 0), by="SE-01"),
+            dict(key="n02", material="M-FE550D", qty="8", unit="TON", needed_by=date(2026, 12, 20), section=FDN,
+                 typed="BLOCK-A-FDN", pkg="STR", ts=ist(2026, 12, 10, 16, 10), by="SE-01"),
+            dict(key="n03", material="M-MSAND", qty="12", unit="BRASS", needed_by=date(2026, 12, 14), section=FDN,
+                 typed="blk a fdn", pkg="STR", urgency="CRITICAL", ts=ist(2026, 12, 11, 9, 0), by="SE-01",
+                 state="PENDING"),
+        ],
+        hindrances=[
+            dict(key="h01", section=FDN, typed="BLOCK-A-FDN", type="rain", party="WEATHER", pkg="EWK",
+                 start=ist(2026, 11, 26, 10, 0), end=ist(2026, 11, 26, 13, 30), desc="Heavy rain, excavation stopped",
+                 weather="Heavy rain 38 mm", by="SE-01"),
+            dict(key="h02", section=FDN, typed="BLOCK-A-FDN", type="drawing_delay", party="CLIENT", pkg="STR",
+                 start=ist(2026, 12, 1, 9, 0), end=ist(2026, 12, 1, 17, 0),
+                 desc="Awaiting revised footing drawing FTG-R2 from architect", by="SE-01"),
+            dict(key="h03", section=FDN, typed="BLOCK-A-FDN", type="material_shortage", party="CONTRACTOR", pkg="STR",
+                 start=ist(2026, 12, 2, 11, 0), end=ist(2026, 12, 2, 14, 0), desc="Shuttering plywood not on site",
+                 by="SE-01"),
+            dict(key="h04", section=FDN, typed="BLOCK-A-FDN", type="client_extra", party="CLIENT", pkg="STR",
+                 start=ist(2026, 12, 7, 10, 0), end=ist(2026, 12, 7, 16, 0),
+                 desc="Client instructed extra 600 mm rubble soling under footings", vqty="12.500", vunit="CUM",
+                 vref="SI/ARCH/2026/041", by="SE-01"),
+            dict(key="h05", section=FDN, typed="BLOCK-A-FDN", type="rain", party="WEATHER", pkg="EWK",
+                 start=ist(2026, 12, 10, 15, 0), end=ist(2026, 12, 10, 16, 30), desc="Drizzle, work paused",
+                 by="SE-01", state="PENDING"),
+        ],
+        quality=[
+            dict(key="q01", pour="wd09", boq="RCC-FTG-M25", section=FDN, typed="BLOCK-A-FDN", slump="100",
+                 checklist={"Formwork checked": "OK", "Cover blocks": "OK", "Reinforcement tied": "OK"},
+                 ts=ist(2026, 12, 5, 11, 0), by="SE-01"),
+            dict(key="q02", pour="wd09", boq="RCC-FTG-M25", section=FDN, typed="BLOCK-A-FDN", age=7, strength="17.80",
+                 ts=ist(2026, 12, 12, 9, 0), by="SE-01", state="PENDING"),
+        ],
+        invoices=[
+            dict(no="INV-SCT-1101", cat="MATERIAL", vendor="V-001", po="PO-SBX1-001", challan="SCT/2611/0412",
+                 material="M-OPC53", qty="400", rate="395.00", date=date(2026, 11, 24), expect="MATCHED", approved=True),
+            dict(no="INV-SCT-1108", cat="MATERIAL", vendor="V-001", po="PO-SBX1-001", challan="SCT/2611/0448",
+                 material="M-OPC53", qty="220", rate="395.00", date=date(2026, 12, 1), expect="QTY_MISMATCH"),
+            dict(no="INV-SAM-0311", cat="MATERIAL", vendor="V-003", po="PO-SBX1-003", challan="SAM/1122/032",
+                 material="M-AGG20", qty="30", rate="1650.00", date=date(2026, 11, 25), expect="RATE_MISMATCH"),
+            dict(no="INV-RENT-TIP-11", cat="RENTAL", vendor="V-005", asset="AST-TIP-01", qty="3", rate="6500.00",
+                 date=date(2026, 11, 30), expect="MATCHED"),
+            dict(no="INV-SSS-BB-01", cat="SUBCONTRACTOR", vendor="V-002", sub="SC-02", amount="95000.00",
+                 date=date(2026, 12, 5)),
+        ],
+        bank_instruments=[
+            dict(bg_or_emd_id="BG-SBX1-001", instrument_type="BG", amount=D("1750000.00"),
+                 issue_date=date(2026, 11, 1), expiry_date=date(2027, 10, 31)),
+            dict(bg_or_emd_id="EMD-SBX1-001", instrument_type="EMD", amount=D("175000.00"),
+                 issue_date=date(2026, 9, 15), expiry_date=date(2026, 12, 31)),
+        ],
+        sub_advances=[dict(subcontractor_id="SC-01", transaction_date=date(2026, 11, 30),
+                           subcontractor_advance_paid=D("50000.00"), reference_doc_no="ADV-SBX1-001")],
+        petty_cash=[
+            dict(transaction_date=date(2026, 11, 12), site_petty_cash_expense=D("2400.00"),
+                 description="Site tea and drinking water", reference_doc_no="PC-SBX1-001"),
+            dict(transaction_date=date(2026, 12, 2), site_petty_cash_expense=D("6800.00"), section_id=FDN,
+                 description="Barricading tape and safety signage", reference_doc_no="PC-SBX1-002"),
+        ],
+        treasury=[
+            dict(transaction_date=date(2026, 11, 5), reference_doc_no="BANK-REC-SBX1-001",
+                 bank_receipt_amount=D("3500000.00"), client_advance_received=D("3500000.00")),
+            dict(transaction_date=date(2026, 11, 26), reference_doc_no="CC-SBX1-001", cc_od_drawn_amount=D("500000.00")),
+            dict(transaction_date=date(2026, 12, 2), reference_doc_no="BANK-PAY-SBX1-001",
+                 bank_payment_amount=D("300000.00")),
+        ],
+        bbs=[dict(id="BBS-FDN-001", section=FDN, boq="STL-FE550D", dia="16", length="6.250", count=120),
+             dict(id="BBS-FDN-002", section=FDN, boq="STL-FE550D", dia="12", length="3.800", count=300)],
+        survey=[
+            dict(chainage_or_section="CH-0+000", initial_ground_level=D("100.250"), design_level=D("98.750"),
+                 cut_volume_cum=D("36.000"), fill_volume_cum=D("0.000")),
+            dict(chainage_or_section="CH-0+020", initial_ground_level=D("100.100"), design_level=D("98.750"),
+                 cut_volume_cum=D("32.400"), fill_volume_cum=D("0.000")),
+            dict(chainage_or_section="CH-0+040", initial_ground_level=D("98.200"), design_level=D("98.750"),
+                 cut_volume_cum=D("0.000"), fill_volume_cum=D("13.200")),
+        ],
+    )
+
+
+def sandbox_2_ops() -> dict:
+    FF, GF = "SEC-H-FF", "SEC-H-GF"
+    return dict(
+        as_of_date=date(2026, 12, 12), wage_cards=WAGE_CARDS,
+        attendance=[
+            dict(key="a01", date=date(2026, 10, 14), emp="SUBCONTRACTOR", sub="SC-03", trade="MASON", muster=8,
+                 alloc=8, section=GF, typed="hall gf brick wall", pkg="MAS", ts=ist(2026, 10, 14, 8, 30), by="SE-02"),
+            dict(key="a02", date=date(2026, 10, 21), emp="IN_HOUSE_DAILY_WAGE", trade="HELPER", muster=10, alloc=10,
+                 section=FF, typed="COMM-HALL-FF", pkg="STR", ts=ist(2026, 10, 21, 8, 30), by="SE-02"),
+            dict(key="a03", date=date(2026, 11, 18), emp="SUBCONTRACTOR", sub="SC-01", trade="CARPENTER", muster=14,
+                 alloc=12, section=FF, typed="comm-hall ff", pkg="STR", ts=ist(2026, 11, 18, 8, 30), by="SE-02"),
+        ],
+        machinery=[
+            dict(key="j01", asset="AST-JCB-01", date=date(2026, 10, 12), start="3200.00", end="3206.00",
+                 diesel="38.000", section=FF, typed="COMM-HALL-FF", ts=ist(2026, 10, 12, 17, 0), by="SE-02"),
+            dict(key="j02", asset="AST-JCB-01", date=date(2026, 10, 13), start="3206.00", end="3213.50",
+                 diesel="47.000", section=FF, typed="COMM-HALL-FF", ts=ist(2026, 10, 13, 17, 0), by="SE-02"),
+            dict(key="j03", asset="AST-JCB-01", date=date(2026, 10, 14), start="3213.50", end="3218.00",
+                 diesel="80.000", section=FF, typed="COMM-HALL-FF", ts=ist(2026, 10, 14, 17, 0), by="SE-02",
+                 anomaly=True),
+        ],
+        indents=[
+            dict(key="n01", material="M-FE500D", qty="6", unit="TON", needed_by=date(2026, 12, 18), section=FF,
+                 typed="COMM-HALL-FF", pkg="STR", urgency="URGENT", ts=ist(2026, 12, 9, 16, 0), by="SE-02"),
+            dict(key="n02", material="M-OPC53", qty="400", unit="BAGS", needed_by=date(2026, 12, 16), section=FF,
+                 typed="comm hall ff", pkg="STR", ts=ist(2026, 12, 11, 10, 0), by="SE-02", state="PENDING"),
+        ],
+        hindrances=[
+            dict(key="hA", section=FF, typed="COMM-HALL-FF", type="drawing_delay", party="CLIENT", pkg="STR",
+                 start=ist(2026, 11, 10, 9, 0), end=ist(2026, 11, 10, 17, 0),
+                 desc="Awaiting corrected beam schedule from client consultant", by="SE-02"),
+            dict(key="hB", section=FF, typed="COMM-HALL-FF", type="rain", party="WEATHER", pkg="STR",
+                 start=ist(2026, 11, 10, 12, 0), end=ist(2026, 11, 10, 15, 0),
+                 desc="Rain during the drawing hold (overlaps entry hA)", weather="Moderate rain 14 mm", by="SE-02"),
+            dict(key="hC", section=FF, typed="COMM-HALL-FF", type="material_shortage", party="VENDOR", pkg="STR",
+                 start=ist(2026, 11, 12, 10, 0), end=ist(2026, 11, 12, 14, 0),
+                 desc="Vendor delayed cement delivery", by="SE-02"),
+            dict(key="hD", section=FF, typed="COMM-HALL-FF", type="rain", party="WEATHER", pkg="STR",
+                 start=ist(2026, 11, 14, 14, 0), end=ist(2026, 11, 14, 16, 30), desc="Rain stopped plastering",
+                 weather="Heavy rain 31 mm", by="SE-02"),
+            dict(key="hE", section=FF, typed="COMM-HALL-FF", type="client_extra", party="CLIENT", pkg="STR",
+                 start=ist(2026, 11, 20, 10, 0), end=ist(2026, 11, 20, 15, 0),
+                 desc="Extra waterproofing in toilet slabs instructed by client", vqty="6.000", vunit="SQM",
+                 vref="SI/MUN/2026/017", by="SE-02"),
+        ],
+        quality=[
+            dict(key="q01", pour="w01", boq="RCC-SLB-M25", section=FF, typed="COMM-HALL-FF", age=7, strength="17.60",
+                 ts=ist(2026, 10, 14, 11, 0), by="SE-02"),
+            dict(key="q02", pour="w01", boq="RCC-SLB-M25", section=FF, typed="COMM-HALL-FF", age=28, strength="31.20",
+                 ts=ist(2026, 11, 4, 11, 0), by="SE-02"),
+            dict(key="q03", pour="w02", boq="RCC-SLB-M25", section=FF, typed="COMM-HALL-FF", age=7, strength="16.90",
+                 ts=ist(2026, 10, 28, 11, 0), by="SE-02"),
+        ],
+        invoices=[
+            dict(no="INV-SCT-1004", cat="MATERIAL", vendor="V-001", po="PO-SBX2-007", challan="SCT/2610/0217",
+                 material="M-OPC53", qty="200", rate="390.00", date=date(2026, 10, 8), expect="MATCHED"),
+            dict(no="INV-RENT-JCB-10", cat="RENTAL", vendor="V-005", asset="AST-JCB-01", qty="20", rate="1100.00",
+                 date=date(2026, 10, 20), expect="QTY_MISMATCH"),
+            dict(no="INV-LAB-2611", cat="SERVICE", vendor="V-005", amount="12000.00", date=date(2026, 11, 5)),
+        ],
+        bank_instruments=[
+            dict(bg_or_emd_id="BG-SBX2-001", instrument_type="BG", amount=D("1250000.00"),
+                 issue_date=date(2026, 3, 5), expiry_date=date(2027, 9, 4)),
+            dict(bg_or_emd_id="FSD-SBX2-001", instrument_type="FSD", amount=D("125000.00"),
+                 issue_date=date(2026, 3, 5), expiry_date=date(2028, 3, 4)),
+            dict(bg_or_emd_id="EMD-SBX2-001", instrument_type="EMD", amount=D("125000.00"),
+                 issue_date=date(2026, 1, 10), expiry_date=date(2026, 3, 10), status="RELEASED",
+                 bg_release_date=date(2026, 3, 20)),
+        ],
+        sub_advances=[dict(subcontractor_id="SC-02", transaction_date=date(2026, 10, 10),
+                           subcontractor_advance_paid=D("25000.00"), reference_doc_no="ADV-SBX2-001")],
+        petty_cash=[dict(transaction_date=date(2026, 10, 9), site_petty_cash_expense=D("3150.00"),
+                         description="Cube moulds cleaning and curing hose", reference_doc_no="PC-SBX2-001")],
+        treasury=[
+            dict(transaction_date=date(2026, 11, 12), reference_doc_no="BANK-REC-SBX2-001",
+                 bank_receipt_amount=D("1200000.00")),
+            dict(transaction_date=date(2026, 11, 30), reference_doc_no="BANK-REC-SBX2-002",
+                 bank_receipt_amount=D("50000.00"), retention_released_amount=D("50000.00"),
+                 retention_release_date=date(2026, 11, 30)),
+        ],
+        bbs=[dict(id="BBS-FF-001", section=FF, boq="STL-FE500D", dia="20", length="7.500", count=80)],
+        survey=[
+            dict(chainage_or_section="CH-0+000", initial_ground_level=D("55.400"), design_level=D("54.900"),
+                 cut_volume_cum=D("18.500"), fill_volume_cum=D("0.000")),
+            dict(chainage_or_section="CH-0+025", initial_ground_level=D("54.300"), design_level=D("54.900"),
+                 cut_volume_cum=D("0.000"), fill_volume_cum=D("22.750")),
+        ],
+    )
+
+
+# ---------------------------------------------------------------------------
 # Public API
 # ---------------------------------------------------------------------------
 def build_all() -> List[Fixture]:
-    return [build_shared(), ProjectBuilder(sandbox_1_spec()).build(), ProjectBuilder(sandbox_2_spec()).build()]
+    return [build_shared(), ProjectBuilder({**sandbox_1_spec(), "ops": sandbox_1_ops()}).build(),
+            ProjectBuilder({**sandbox_2_spec(), "ops": sandbox_2_ops()}).build()]
 
 
 def insert_fixture(conn, fx: Fixture) -> int:

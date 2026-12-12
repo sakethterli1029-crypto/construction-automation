@@ -126,7 +126,12 @@ def create_draft(conn, sender: Sender, project_id: str, parsed: ParsedMachineryL
             f"⛔ end_meter_reading {end} is below start_meter_reading {start}: the meter cannot run backwards. "
             "Nothing was saved. Please check the readings and send again.")
     previous = last_end_reading(conn, project_id, asset["asset_id"])
-    meter_continuity(previous, start)           # raises MeterRollbackError if it starts below the last end
+    try:
+        meter_continuity(previous, start)       # a log may not start below the machine's last confirmed end reading
+    except MeterRollbackError:
+        raise MeterRollbackError(
+            f"⛔ start_meter_reading {start} is below this machine's last confirmed end_meter_reading {previous}: "
+            "the meter cannot be rolled back. Nothing was saved. Please check the readings and send again.")
 
     ref_day = site_date(timestamp)
     log_date = parse_site_date(parsed.log_date, ref_day, future=False) or ref_day

@@ -150,6 +150,50 @@
         "entity_or_division_id": "ENT-SBX-01",
         "subcontractor_name": "Sandbox Plaster & Finishes"
       }
+    ],
+    "machinery_assets": [
+      {
+        "asset_id": "AST-EXC-01",
+        "entity_or_division_id": "ENT-SBX-01",
+        "asset_name": "Hydraulic excavator 20T (owned)",
+        "asset_type": "EXCAVATOR",
+        "ownership_type": "owned",
+        "rental_billing_basis": null,
+        "rental_rate": null,
+        "owned_asset_daily_cost": "18000.00",
+        "meter_unit": "HOURS",
+        "standard_fuel_liters_per_hour": "12.000",
+        "standard_km_per_liter": null,
+        "vendor_id": null
+      },
+      {
+        "asset_id": "AST-TIP-01",
+        "entity_or_division_id": "ENT-SBX-01",
+        "asset_name": "Tipper truck 10 cum (rented)",
+        "asset_type": "TIPPER",
+        "ownership_type": "rented",
+        "rental_billing_basis": "DAILY",
+        "rental_rate": "6500.00",
+        "owned_asset_daily_cost": null,
+        "meter_unit": "KM",
+        "standard_fuel_liters_per_hour": null,
+        "standard_km_per_liter": "3.500",
+        "vendor_id": "V-005"
+      },
+      {
+        "asset_id": "AST-JCB-01",
+        "entity_or_division_id": "ENT-SBX-01",
+        "asset_name": "JCB backhoe loader (rented)",
+        "asset_type": "BACKHOE",
+        "ownership_type": "rented",
+        "rental_billing_basis": "HOURLY",
+        "rental_rate": "1100.00",
+        "owned_asset_daily_cost": null,
+        "meter_unit": "HOURS",
+        "standard_fuel_liters_per_hour": "6.500",
+        "standard_km_per_liter": null,
+        "vendor_id": "V-005"
+      }
     ]
   }
 }
