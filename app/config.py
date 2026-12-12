@@ -51,6 +51,7 @@ class Settings:
     supabase_service_role_key: str
     supabase_media_bucket: str
     signed_url_ttl_seconds: int
+    gemini_fallback_model: str = "gemini-3.5-flash-lite"
 
 
 def get_settings() -> Settings:
@@ -61,7 +62,8 @@ def get_settings() -> Settings:
         whatsapp_phone_number_id=get_env("WHATSAPP_PHONE_NUMBER_ID"),
         whatsapp_graph_api_version=get_env("WHATSAPP_GRAPH_API_VERSION", "v21.0"),
         gemini_api_key=get_env("GEMINI_API_KEY"),
-        gemini_model=get_env("GEMINI_MODEL", "gemini-flash-latest"),
+        gemini_model=get_env("GEMINI_MODEL", "gemini-4-hydrogen"),
+        gemini_fallback_model=get_env("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite"),
         supabase_url=get_env("SUPABASE_URL").rstrip("/"),
         supabase_service_role_key=get_env("SUPABASE_SERVICE_ROLE_KEY"),
         supabase_media_bucket=get_env("SUPABASE_MEDIA_BUCKET", "site-media"),

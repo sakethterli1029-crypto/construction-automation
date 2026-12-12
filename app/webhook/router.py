@@ -29,7 +29,7 @@ def get_services() -> Services:
         whatsapp=HttpWhatsAppClient(s.whatsapp_system_user_token, s.whatsapp_phone_number_id,
                                     s.whatsapp_graph_api_version),
         storage=SupabaseStorage(s.supabase_url, s.supabase_service_role_key, s.supabase_media_bucket),
-        parser=GeminiParser(s.gemini_api_key, s.gemini_model),
+        parser=GeminiParser(s.gemini_api_key, s.gemini_model, s.gemini_fallback_model),
     )
 
 

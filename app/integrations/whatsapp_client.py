@@ -1,7 +1,10 @@
 """WhatsApp Business Cloud API: media download and text / button / list replies."""
+import logging
 from typing import Protocol, Sequence, Tuple
 
 import httpx
+
+log = logging.getLogger(__name__)
 
 Button = Tuple[str, str]          # (reply id, title <= 20 chars)
 Row = Tuple[str, str, str]        # (reply id, title <= 24 chars, description <= 72 chars)
@@ -33,6 +36,8 @@ class HttpWhatsAppClient:
         body = {"messaging_product": "whatsapp", "to": to.lstrip("+"), **payload}
         resp = httpx.post(f"{self._base}/{self._phone_number_id}/messages", headers=self._headers,
                           json=body, timeout=30)
+        if resp.is_error:  # Meta explains the failure only in the body
+            log.error("WhatsApp send failed: HTTP %s %s", resp.status_code, resp.text)
         resp.raise_for_status()
 
     def send_text(self, to: str, body: str) -> None:
