@@ -18,6 +18,7 @@ from app.parsing.guards import (
 )
 from app.parsing.schemas import ParsedWorkDone
 from app.services import cards
+from app.services.qaqc_lock import register_pour_if_structural
 from app.services.common import (
     Outcome, Sender, TextReply, UserError, load_own_staging, project_sections, require_pending,
     section_aliases, section_name_of, single_wbs_code,
@@ -204,6 +205,7 @@ def confirm(conn, sender: Sender, staging_id: UUID) -> Outcome:
                            f"section ceiling breach by {-check.headroom_qty}")
         conn.execute("UPDATE public.work_done_staging SET entry_confirmation_status = 'CONFIRMED' "
                      "WHERE staging_id = %s", (staging_id,))
+        register_pour_if_structural(conn, row)      # RCC-* ADD: pour_batch_id + Day 7/28 cube reminders
     receipt = TextReply(f"✅ Confirmed: {check.computed_qty} {row['unit']} of {row['boq_item_code']}. "
                         "Sent to the billing engineer for eMB approval.")
     return Outcome([receipt], row["project_id"], TABLE, staging_id)

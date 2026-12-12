@@ -132,3 +132,90 @@ def resolve_unit(unit_text: Optional[str], available: Set[str]) -> str:
     if twin in available:
         return twin
     raise ParseRejected(f"Unit '{unit_text}' is not set up for this material. Use: {', '.join(sorted(available))}.")
+
+
+# ---------------------------------------------------------------------------
+# Slice 4A: headcounts, meter readings, dates and clock times (all deterministic)
+# ---------------------------------------------------------------------------
+_MONTHS = {m: i for i, m in enumerate(
+    ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"), start=1)}
+_TODAY_WORDS = {"today", "aaj"}
+_KAL_WORDS = {"kal", "tomorrow", "yesterday"}
+
+
+def parse_headcount(raw: Optional[str]) -> Optional[int]:
+    """A whole, non-negative number of people."""
+    if raw is None:
+        return None
+    number, _ = split_value(raw)
+    if number != number.to_integral_value() or number < 0:
+        raise ParseRejected(f"A headcount must be a whole number, got '{raw}'.")
+    return int(number)
+
+
+def parse_meter(raw: Optional[str]) -> Optional[Decimal]:
+    """Hour-meter / odometer reading with at most 2 decimals (NUMERIC(12,2))."""
+    if raw is None:
+        return None
+    number, _ = split_value(raw)
+    if number.as_tuple().exponent < -2:
+        raise ParseRejected(f"A meter reading has at most 2 decimals, got '{raw}'.")
+    return number.quantize(Decimal("0.01"))
+
+
+def parse_site_date(raw: Optional[str], reference, future: bool = True):
+    """Calendar date from what was typed, resolved against the message date (IST).
+    Accepts ISO, dd/mm[/yy[yy]], 'dd Mon [yyyy]', 'Mon dd', today/aaj and kal/tomorrow/yesterday.
+    'kal' means tomorrow for future-looking fields (required_by_date) and yesterday otherwise."""
+    from datetime import date, timedelta
+
+    if raw is None or not raw.strip():
+        return None
+    text = raw.strip().lower().rstrip(".")
+    if text in _TODAY_WORDS:
+        return reference
+    if text in _KAL_WORDS:
+        if text == "yesterday" or (text == "kal" and not future):
+            return reference - timedelta(days=1)
+        return reference + timedelta(days=1)
+
+    def build(y: int, m: int, d: int):
+        if y < 100:
+            y += 2000
+        try:
+            return date(y, m, d)
+        except ValueError:
+            raise ParseRejected(f"'{raw}' is not a real calendar date.")
+
+    m = re.fullmatch(r"(\d{4})-(\d{1,2})-(\d{1,2})", text)
+    if m:
+        return build(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    m = re.fullmatch(r"(\d{1,2})[/\-.](\d{1,2})(?:[/\-.](\d{2,4}))?", text)
+    if m:
+        return build(int(m.group(3) or reference.year), int(m.group(2)), int(m.group(1)))
+    m = re.fullmatch(r"(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]{3,9})\.?(?:,?\s+(\d{4}))?", text)
+    if m and m.group(2)[:3] in _MONTHS:
+        return build(int(m.group(3) or reference.year), _MONTHS[m.group(2)[:3]], int(m.group(1)))
+    m = re.fullmatch(r"([a-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?", text)
+    if m and m.group(1)[:3] in _MONTHS:
+        return build(int(m.group(3) or reference.year), _MONTHS[m.group(1)[:3]], int(m.group(2)))
+    raise ParseRejected(f"I could not read the date '{raw}'. Please write it like 15-Dec or 15/12/2026.")
+
+
+def parse_clock_time(raw: Optional[str]):
+    """'10', '10am', '2:30 pm', '14:00' -> datetime.time."""
+    from datetime import time
+
+    if raw is None or not raw.strip():
+        return None
+    m = re.fullmatch(r"(\d{1,2})(?:[:.h](\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?", raw.strip().lower())
+    if not m:
+        raise ParseRejected(f"I could not read the time '{raw}'. Please write it like 10am or 14:30.")
+    hour, minute, meridiem = int(m.group(1)), int(m.group(2) or 0), (m.group(3) or "").replace(".", "")
+    if meridiem:
+        if not 1 <= hour <= 12:
+            raise ParseRejected(f"'{raw}' is not a valid time.")
+        hour = hour % 12 + (12 if meridiem == "pm" else 0)
+    if hour > 23 or minute > 59:
+        raise ParseRejected(f"'{raw}' is not a valid time.")
+    return time(hour, minute)

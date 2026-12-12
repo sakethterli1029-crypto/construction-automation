@@ -19,7 +19,10 @@ from app.integrations.whatsapp_client import WhatsAppClient
 from app.parsing.guards import ParseRejected
 from app.parsing.prompts import build_prompt
 from app.parsing.schemas import ParsedMessage
-from app.services import cards, stream1_work_done as stream1, stream2_material as stream2
+from app.services import (
+    cards, stream1_work_done as stream1, stream2_material as stream2, stream3_attendance as stream3,
+    stream4_machinery as stream4, stream5_indent as stream5, stream6_hindrance as stream6, stream7_qaqc as stream7,
+)
 from app.services.common import (
     STAGING_TABLES, ButtonsReply, ListReply, Outcome, Sender, TextReply, UserError, load_own_staging,
     reject_entry, require_pending, staging_id_for,
@@ -31,10 +34,26 @@ from app.webhook.senders import lookup_sender
 log = logging.getLogger(__name__)
 
 UNSUPPORTED_REPLY = "I can only read text messages, camera photos and button / list taps."
-HELP_REPLY = ("I could not understand that. Send work done (section, BOQ code, L x B x D), "
-              "a material issue (quantity, unit, material, section) or a photo of the delivery challan.")
+HELP_REPLY = ("I could not understand that. You can send: work done (section, BOQ code, L x B x D), "
+              "a material issue, a photo of the delivery challan, attendance (trade, headcount, section), "
+              "a machine log (machine, meter start/end, diesel), an indent (material, quantity, by when), "
+              "a hindrance (what stopped work, from and to time) or a QA/QC result (slump / cube strength).")
 FAILURE_REPLY = "Something went wrong on our side and nothing was saved. Please send it again."
 EXTENSIONS = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic"}
+
+
+# One entry per stream code: the [Confirm] step, the section pick and the section list for [More sections].
+CONFIRM = {"WD": stream1.confirm, "MI": stream2.confirm_issue, "IN": stream2.confirm_inward,
+           "AT": stream3.confirm, "PM": stream4.confirm, "SI": stream5.confirm, "HV": stream6.confirm,
+           "QC": stream7.confirm}
+PICK_SECTION = {"WD": stream1.pick_section, "MI": stream2.pick_issue_section, "AT": stream3.pick_section,
+                "PM": stream4.pick_section, "SI": stream5.pick_section, "HV": stream6.pick_section,
+                "QC": stream7.pick_section}
+SECTION_OPTIONS = {"WD": stream1.section_options, "MI": stream2.issue_section_options,
+                   "AT": stream3.section_options, "PM": stream4.section_options, "SI": stream5.section_options,
+                   "HV": stream6.section_options, "QC": stream7.section_options}
+# intents whose numbers are physical or contractual facts: a photo alone is never enough
+TYPED_TEXT_INTENTS = ("WORK_DONE", "MATERIAL_ISSUE", "ATTENDANCE", "SITE_INDENT", "HINDRANCE", "QA_QC")
 
 
 @dataclass
@@ -114,8 +133,15 @@ def _prompt_context(conn, project_ids) -> tuple:
     materials = fetch_all(conn, """SELECT DISTINCT material_code, material_name, base_material_unit
                                    FROM public.materials WHERE project_id = ANY(%s) ORDER BY material_code""",
                           (list(project_ids),))
+    assets = fetch_all(conn, """SELECT DISTINCT a.asset_id, a.asset_name, a.asset_type FROM public.machinery_assets a
+                                JOIN public.projects p ON p.entity_or_division_id = a.entity_or_division_id
+                                WHERE p.project_id = ANY(%s) ORDER BY a.asset_id""", (list(project_ids),))
+    trades = fetch_all(conn, """SELECT DISTINCT trade FROM public.trade_wage_rates WHERE project_id = ANY(%s)
+                                ORDER BY trade""", (list(project_ids),))
     return ([(r["boq_item_code"], r["item_description"], r["unit"]) for r in boq],
-            [(r["material_code"], r["material_name"], r["base_material_unit"]) for r in materials])
+            [(r["material_code"], r["material_name"], r["base_material_unit"]) for r in materials],
+            [(r["asset_id"], r["asset_name"], r["asset_type"]) for r in assets],
+            [r["trade"] for r in trades])
 
 
 def _store_photo(services: Services, sender: Sender, msg: InboundMessage) -> tuple:
@@ -136,8 +162,8 @@ def _handle_capture(services: Services, conn, sender: Sender, msg: InboundMessag
         meta["media_path"], image = _store_photo(services, sender, msg)
     elif not (msg.text or "").strip():
         raise UserError(HELP_REPLY)
-    boq, materials = _prompt_context(conn, sender.project_ids)
-    parsed = services.parser.parse(build_prompt(boq, materials, msg.text), image)
+    boq, materials, assets, trades = _prompt_context(conn, sender.project_ids)
+    parsed = services.parser.parse(build_prompt(boq, materials, msg.text, assets, trades), image)
     meta["parsed_draft"] = {
         "parsed": parsed.model_dump(mode="json"), "text": msg.text, "photo": meta["media_path"],
         "timestamp": msg.timestamp.isoformat(),
@@ -154,7 +180,7 @@ def _handle_capture(services: Services, conn, sender: Sender, msg: InboundMessag
 
 
 def _create_from_draft(conn, sender: Sender, project_id: str, draft: dict, event_key: str,
-                       vendor_id: Optional[str] = None) -> Outcome:
+                       vendor_id: Optional[str] = None, asset_id: Optional[str] = None) -> Outcome:
     parsed = ParsedMessage.model_validate(draft["parsed"])
     text, photo = draft.get("text"), draft.get("photo")
     timestamp = datetime.fromisoformat(draft["timestamp"])
@@ -164,9 +190,23 @@ def _create_from_draft(conn, sender: Sender, project_id: str, draft: dict, event
         return stream2.create_inward_draft(
             conn, sender, project_id, parsed.challan, text, photo is not None, timestamp, photo, staging_id,
             event_key, vendor_id)
-    if parsed.intent in ("WORK_DONE", "MATERIAL_ISSUE") and not (text or "").strip():
+    if parsed.intent == "MACHINERY_LOG" and parsed.machinery_log:   # meter photos may be OCR-read and verified
+        if not (text or "").strip() and photo is None:
+            raise UserError("Please send the meter photo or type the meter readings.")
+        return stream4.create_draft(conn, sender, project_id, parsed.machinery_log, text, photo is not None,
+                                    timestamp, photo, staging_id, event_key, asset_id)
+    if parsed.intent in TYPED_TEXT_INTENTS and not (text or "").strip():
         # physical quantities are typed by a human, never read off a site photo
-        raise UserError("Please type the measurements or quantity as the photo caption.")
+        raise UserError("Please type the numbers (measurements, headcount, quantity, times or test results) "
+                        "as the message or photo caption.")
+    if parsed.intent == "ATTENDANCE" and parsed.attendance:
+        return stream3.create_draft(conn, sender, project_id, parsed.attendance, text, timestamp, photo, staging_id)
+    if parsed.intent == "SITE_INDENT" and parsed.indent:
+        return stream5.create_draft(conn, sender, project_id, parsed.indent, text, timestamp, staging_id)
+    if parsed.intent == "HINDRANCE" and parsed.hindrance:
+        return stream6.create_draft(conn, sender, project_id, parsed.hindrance, text, timestamp, photo, staging_id)
+    if parsed.intent == "QA_QC" and parsed.qa_qc:
+        return stream7.create_draft(conn, sender, project_id, parsed.qa_qc, text, timestamp, photo, staging_id)
     if parsed.intent == "WORK_DONE" and parsed.work_done:
         return stream1.create_draft(conn, sender, project_id, parsed.work_done, text, timestamp, photo, staging_id)
     if parsed.intent == "MATERIAL_ISSUE" and parsed.material_issue:
@@ -179,7 +219,7 @@ def _create_from_draft(conn, sender: Sender, project_id: str, draft: dict, event
 # Button / list taps
 # ---------------------------------------------------------------------------
 def _resume_draft(conn, sender: Sender, kind: str, event_key: str, choice: str) -> Outcome:
-    """PRJ: / VEN: pick -> rebuild from the stored draft (no second LLM call)."""
+    """PRJ: / VEN: / AST: pick -> rebuild from the stored draft (no second LLM call)."""
     event = fetch_one(conn, """SELECT project_id, parsed_draft, staging_id FROM public.whatsapp_webhook_events
                                WHERE message_id = %s AND sender_user_id = %s FOR UPDATE""",
                       (event_key, sender.user_id))
@@ -191,7 +231,8 @@ def _resume_draft(conn, sender: Sender, kind: str, event_key: str, choice: str) 
     if project_id not in sender.project_ids:
         raise UserError("You are not assigned to that project.")
     outcome = _create_from_draft(conn, sender, project_id, event["parsed_draft"], event_key,
-                                 vendor_id=choice if kind == "VEN" else None)
+                                 vendor_id=choice if kind == "VEN" else None,
+                                 asset_id=choice if kind == "AST" else None)
     conn.execute("""UPDATE public.whatsapp_webhook_events SET project_id = %s, staging_table = %s, staging_id = %s
                     WHERE message_id = %s""",
                  (project_id, outcome.staging_table, outcome.staging_id, event_key))
@@ -200,7 +241,7 @@ def _resume_draft(conn, sender: Sender, kind: str, event_key: str, choice: str) 
 
 def _handle_action(conn, sender: Sender, reply_id: str) -> Outcome:
     kind, _, rest = reply_id.partition(":")
-    if kind in ("PRJ", "VEN"):
+    if kind in ("PRJ", "VEN", "AST"):
         event_key, _, choice = rest.rpartition(":")
         return _resume_draft(conn, sender, kind, event_key, choice)
 
@@ -209,22 +250,26 @@ def _handle_action(conn, sender: Sender, reply_id: str) -> Outcome:
         stream, staging_id = parts[0], UUID(parts[1])
         if stream not in STAGING_TABLES:
             raise ValueError(stream)
-        argument = parts[2] if kind in ("SEC", "MORE") else None
+        argument = parts[2] if kind in ("SEC", "MORE", "POUR") else None
     except (IndexError, ValueError):
         raise UserError("I did not recognise that button. Please send the entry again.")
 
     if kind == "CNF":
-        confirm = {"WD": stream1.confirm, "MI": stream2.confirm_issue, "IN": stream2.confirm_inward}[stream]
-        return confirm(conn, sender, staging_id)
+        return CONFIRM[stream](conn, sender, staging_id)
     if kind == "EDT":
         return reject_entry(conn, sender, stream, staging_id)
-    if kind == "SEC" and stream in ("WD", "MI"):
-        pick = stream1.pick_section if stream == "WD" else stream2.pick_issue_section
-        return pick(conn, sender, staging_id, argument)
-    if kind == "MORE" and stream in ("WD", "MI") and argument.isdigit():
+    if kind == "SEC" and stream in PICK_SECTION:
+        return PICK_SECTION[stream](conn, sender, staging_id, argument)
+    if kind == "POUR" and stream == "QC":
+        try:
+            pour_batch_id = UUID(argument)
+        except (TypeError, ValueError):
+            raise UserError("I did not recognise that button. Please send the entry again.")
+        return stream7.pick_pour(conn, sender, staging_id, pour_batch_id)
+    if kind == "MORE" and stream in SECTION_OPTIONS and argument.isdigit():
         row = load_own_staging(conn, sender, stream, staging_id)
         require_pending(row)
-        options = (stream1.section_options if stream == "WD" else stream2.issue_section_options)(conn, row)
+        options = SECTION_OPTIONS[stream](conn, row)
         return Outcome([cards.section_list(stream, staging_id, row["section_name"], options, int(argument))],
                        row["project_id"], STAGING_TABLES[stream], staging_id)
     raise UserError("I did not recognise that button. Please send the entry again.")

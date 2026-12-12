@@ -48,7 +48,12 @@ class Outcome:
     error_detail: Optional[str] = None
 
 
-STAGING_TABLES = {"WD": "work_done_staging", "MI": "material_issue_staging", "IN": "material_inward_staging"}
+# Stream code -> PENDING staging table. Every WhatsApp button id is validated against this registry.
+STAGING_TABLES = {
+    "WD": "work_done_staging", "MI": "material_issue_staging", "IN": "material_inward_staging",
+    "AT": "attendance_staging", "PM": "machinery_log_staging", "SI": "site_indent_staging",
+    "HV": "hindrance_staging", "QC": "qa_qc_staging",
+}
 
 
 def staging_id_for(message_id: str) -> UUID:
@@ -113,3 +118,17 @@ def single_wbs_code(conn, project_id: str, section_id: str, boq_item_code: Optio
                               WHERE project_id = %s AND section_id = %s AND boq_item_code = %s""",
                      (project_id, section_id, boq_item_code))
     return rows[0]["wbs_code"] if len(rows) == 1 else None
+
+
+def resolve_wbs(conn, project_id: str, wbs_code: Optional[str], section_id: Optional[str]) -> Optional[str]:
+    """A typed wbs_code must exist in the project (and belong to the section when it is known)."""
+    code = (wbs_code or "").strip().upper()
+    if not code:
+        return None
+    row = fetch_one(conn, "SELECT section_id FROM public.wbs_activities WHERE project_id = %s AND wbs_code = %s",
+                    (project_id, code))
+    if row is None:
+        raise UserError(f"WBS code {code} was not found in this project.")
+    if section_id is not None and row["section_id"] != section_id:
+        raise UserError(f"WBS code {code} belongs to a different section.")
+    return code

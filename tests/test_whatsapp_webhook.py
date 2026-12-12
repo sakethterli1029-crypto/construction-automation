@@ -289,8 +289,13 @@ class TestGuards:
 # Database-backed tests
 # =========================================================================
 TRACKED = (  # delete order respects foreign keys
-    ("whatsapp_webhook_events", "message_id"), ("emb_entries", "emb_entry_id"),
-    ("material_receipts", "receipt_id"), ("material_issues", "issue_id"),
+    ("whatsapp_webhook_events", "message_id"), ("variation_orders", "variation_order_id"),
+    ("hindrance_log", "hindrance_id"), ("qa_qc_checks", "qa_qc_check_id"), ("machinery_logs", "log_id"),
+    ("attendance_register", "attendance_id"), ("site_indents", "indent_id"),
+    ("emb_entries", "emb_entry_id"), ("material_receipts", "receipt_id"), ("material_issues", "issue_id"),
+    ("hindrance_staging", "staging_id"), ("qa_qc_staging", "staging_id"), ("machinery_log_staging", "staging_id"),
+    ("attendance_staging", "staging_id"), ("site_indent_staging", "staging_id"),
+    ("cube_test_reminders", "reminder_id"), ("pour_batches", "pour_batch_id"),
     ("work_done_staging", "staging_id"), ("material_inward_staging", "staging_id"),
     ("material_issue_staging", "staging_id"),
 )
