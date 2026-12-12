@@ -12,9 +12,9 @@ from uuid import UUID
 
 from app.db import acting_as, fetch_all, fetch_one, insert_model
 from app.engine.decimal_utils import ZERO
-from app.engine.errors import EngineError
+from app.engine.errors import ApprovalNotAuthorizedError, EngineError
 from app.engine.invoice_match import (
-    check_invoice_approval, gst_180_day_itc_due_date, match_material_invoice, match_rental_invoice,
+    APPROVER_ROLES, check_invoice_approval, gst_180_day_itc_due_date, match_material_invoice, match_rental_invoice,
     rental_billable_units, requires_match,
 )
 from app.models.commercial import VendorInvoice
@@ -114,4 +114,25 @@ def approve_vendor_invoice(conn, approver_user_id: UUID, vendor_invoice_id: UUID
                             approved_by_user_id = %s, approved_at = %s, resolution_note = %s
                             WHERE vendor_invoice_id = %s""",
                          (approver_user_id, datetime.now(timezone.utc), note, vendor_invoice_id))
+    return fetch_one(conn, "SELECT * FROM public.vendor_invoices WHERE vendor_invoice_id = %s", (vendor_invoice_id,))
+
+
+def reject_vendor_invoice(conn, approver_user_id: UUID, vendor_invoice_id: UUID,
+                          resolution_note: Optional[str] = None) -> dict:
+    """Billing Engineer / Admin / Director rejects a PENDING invoice (no rupee cap: rejecting pays nothing)."""
+    with conn.transaction():
+        invoice = fetch_one(conn, "SELECT * FROM public.vendor_invoices WHERE vendor_invoice_id = %s FOR UPDATE",
+                            (vendor_invoice_id,))
+        if invoice is None:
+            raise EngineError("vendor invoice not found")
+        if invoice["invoice_approval_status"] != "PENDING":
+            raise EngineError(f"invoice is already {invoice['invoice_approval_status']}")
+        approver = fetch_one(conn, "SELECT role, is_active FROM public.user_roles WHERE user_id = %s",
+                             (approver_user_id,))
+        if approver is None or not approver["is_active"] or approver["role"] not in APPROVER_ROLES:
+            raise ApprovalNotAuthorizedError("only a Billing Engineer, Admin or Director can reject an invoice")
+        with acting_as(conn, approver_user_id):
+            conn.execute("UPDATE public.vendor_invoices SET invoice_approval_status = 'REJECTED', "
+                         "resolution_note = %s WHERE vendor_invoice_id = %s",
+                         ((resolution_note or "").strip() or None, vendor_invoice_id))
     return fetch_one(conn, "SELECT * FROM public.vendor_invoices WHERE vendor_invoice_id = %s", (vendor_invoice_id,))

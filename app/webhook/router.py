@@ -15,6 +15,7 @@ from app.integrations.whatsapp_client import HttpWhatsAppClient
 from app.webhook.dispatcher import Services, handle_message
 from app.webhook.payload import extract_messages
 from app.webhook.security import verify_signature
+from app.workflows.runtime import get_gate_service
 
 router = APIRouter()
 PATH = "/webhook/whatsapp"
@@ -30,6 +31,7 @@ def get_services() -> Services:
                                     s.whatsapp_graph_api_version),
         storage=SupabaseStorage(s.supabase_url, s.supabase_service_role_key, s.supabase_media_bucket),
         parser=GeminiParser(s.gemini_api_key, s.gemini_model, s.gemini_fallback_model),
+        gates=get_gate_service(),
     )
 
 

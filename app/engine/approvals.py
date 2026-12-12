@@ -46,6 +46,13 @@ def po_total_amount(lines: Iterable) -> Decimal:
     return total
 
 
+def variation_value(executed_qty: Decimal, signed_rate: Decimal) -> Decimal:
+    """Value of a variation order at its proposed / signed rate (shown on the approval card)."""
+    require_non_negative("executed_qty", executed_qty)
+    require_non_negative("signed_rate", signed_rate)
+    return q2(executed_qty * signed_rate)
+
+
 def emb_batch_value(rows: Iterable, rate_by_item: Mapping[str, Decimal]) -> Decimal:
     """Gross contract value of a batch of work-done rows. ADD counts positive and DEDUCT negative; the authority
     amount is the absolute net value, so a batch of deductions still needs the same approver."""
@@ -73,6 +80,13 @@ def authorize_decision(gate_type: str, role: str, approval_limit_inr: Decimal,
         if amount > approval_limit_inr:
             raise ApprovalLimitExceededError(
                 f"{gate_type} amount {amount} exceeds approval_limit_inr {approval_limit_inr}: Director approval needed")
+
+
+def authorize_rejection(gate_type: str, role: str) -> None:
+    """Rejecting commits no money, so it needs the gate's role but not an approval_limit_inr."""
+    _require_gate(gate_type)
+    if role not in GATE_ROLES[gate_type]:
+        raise ApprovalNotAuthorizedError(f"role {role} cannot reject a {gate_type} request")
 
 
 def eligible(gate_type: str, role: str, approval_limit_inr: Decimal, amount: Optional[Decimal]) -> bool:

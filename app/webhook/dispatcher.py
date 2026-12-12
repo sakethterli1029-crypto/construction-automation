@@ -23,6 +23,7 @@ from app.services import (
     cards, stream1_work_done as stream1, stream2_material as stream2, stream3_attendance as stream3,
     stream4_machinery as stream4, stream5_indent as stream5, stream6_hindrance as stream6, stream7_qaqc as stream7,
 )
+from app.services.actors import load_actor
 from app.services.common import (
     STAGING_TABLES, ButtonsReply, ListReply, Outcome, Sender, TextReply, UserError, load_own_staging,
     reject_entry, require_pending, staging_id_for,
@@ -30,6 +31,7 @@ from app.services.common import (
 from app.webhook.idempotency import claim_event, finish_event
 from app.webhook.payload import SUPPORTED_TYPES, InboundMessage
 from app.webhook.senders import lookup_sender
+from app.workflows.gates import GateError, GateService
 
 log = logging.getLogger(__name__)
 
@@ -63,6 +65,7 @@ class Services:
     whatsapp: WhatsAppClient
     storage: MediaStorage
     parser: MessageParser
+    gates: Optional[GateService] = None      # approval gates (APV: / RJV: button taps); None = not available
 
 
 def send_reply(whatsapp: WhatsAppClient, to: str, reply) -> None:
@@ -105,7 +108,7 @@ def handle_message(services: Services, msg: InboundMessage) -> str:
                 raise UserError("You are not assigned to any project yet. Please ask the office.")
             elif msg.type == "interactive":
                 with conn.transaction():
-                    outcome = _handle_action(conn, sender, msg.reply_id or "")
+                    outcome = _handle_action(conn, sender, msg.reply_id or "", services, msg.message_id)
                     finish_event(conn, msg.message_id, claimed_at, "PROCESSED", outcome)
                 status, replies = "PROCESSED", outcome.replies
             else:
@@ -239,8 +242,30 @@ def _resume_draft(conn, sender: Sender, kind: str, event_key: str, choice: str) 
     return outcome
 
 
-def _handle_action(conn, sender: Sender, reply_id: str) -> Outcome:
+def _decide_approval(conn, services: Optional[Services], sender: Sender, request_id: str, approve: bool,
+                     message_id: str) -> Outcome:
+    """APV: / RJV: tap -> resume the paused approval graph. Authority, the approval_limit_inr cap and idempotency
+    are all enforced by GateService.decide (the WhatsApp message id is the idempotency key)."""
+    if services is None or services.gates is None:
+        raise UserError("Approvals are not available right now. Please use the dashboard.")
+    try:
+        rid = UUID(request_id)
+    except ValueError:
+        raise UserError("I did not recognise that button.")
+    try:
+        result = services.gates.decide(rid, load_actor(conn, sender.user_id), "APPROVE" if approve else "REJECT",
+                                       None, None, f"wa:{message_id}")
+    except GateError as exc:
+        raise UserError(str(exc))
+    verb = "approved" if result["status"] == "APPROVED" else "rejected"
+    return Outcome([TextReply(f"✅ Done: the request was {verb}.")])
+
+
+def _handle_action(conn, sender: Sender, reply_id: str, services: Optional[Services] = None,
+                   message_id: str = "") -> Outcome:
     kind, _, rest = reply_id.partition(":")
+    if kind in ("APV", "RJV"):
+        return _decide_approval(conn, services, sender, rest, kind == "APV", message_id)
     if kind in ("PRJ", "VEN", "AST"):
         event_key, _, choice = rest.rpartition(":")
         return _resume_draft(conn, sender, kind, event_key, choice)

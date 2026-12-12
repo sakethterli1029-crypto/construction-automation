@@ -10,7 +10,7 @@ import pytest
 
 from app.engine.approvals import (
     authorize_decision, eligible, emb_batch_value, inbox_entry, is_director_only, po_total_amount,
-    requires_director,
+    requires_director, variation_value,
 )
 from app.engine.errors import ApprovalLimitExceededError, ApprovalNotAuthorizedError, EngineError
 from app.engine.mis import (
@@ -35,6 +35,12 @@ class TestApprovalAuthority:
     def test_po_total_rejects_float(self):
         with pytest.raises(TypeError):
             po_total_amount([NS(po_qty=1.5, po_unit_rate=D("1.00"))])
+
+    def test_variation_value_rounds_half_up(self):
+        assert variation_value(D("12.500"), D("640.00")) == D("8000.00")
+        assert variation_value(D("0.333"), D("10.01")) == D("3.33")       # 3.33333 -> 3.33
+        with pytest.raises(ValueError):
+            variation_value(D("1.000"), D("-1.00"))
 
     def test_emb_batch_value_signs_add_and_deduct(self):
         rows = [NS(entry_type="ADD", boq_item_code="RCC-1", length_m=D("10.000"), breadth_m=D("2.000"),
