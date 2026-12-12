@@ -1248,25 +1248,45 @@
         "project_id": "PRJ-SBX-2",
         "po_number": "PO-SBX2-007",
         "po_date": "2026-10-05",
-        "vendor_id": "V-001"
+        "vendor_id": "V-001",
+        "po_approval_status": "APPROVED",
+        "approved_by_user_id": "43bab646-4277-50dc-adc6-ac2a24c79948",
+        "approved_at": "2026-10-05T12:00:00+05:30",
+        "created_by_user_id": "b115efd6-20b5-5b73-a79b-925ab4cbcafc",
+        "source_indent_id": null
       },
       {
         "project_id": "PRJ-SBX-2",
         "po_number": "PO-SBX2-008",
         "po_date": "2026-10-08",
-        "vendor_id": "V-002"
+        "vendor_id": "V-002",
+        "po_approval_status": "APPROVED",
+        "approved_by_user_id": "43bab646-4277-50dc-adc6-ac2a24c79948",
+        "approved_at": "2026-10-08T12:00:00+05:30",
+        "created_by_user_id": "b115efd6-20b5-5b73-a79b-925ab4cbcafc",
+        "source_indent_id": null
       },
       {
         "project_id": "PRJ-SBX-2",
         "po_number": "PO-SBX2-009",
         "po_date": "2026-10-06",
-        "vendor_id": "V-003"
+        "vendor_id": "V-003",
+        "po_approval_status": "APPROVED",
+        "approved_by_user_id": "43bab646-4277-50dc-adc6-ac2a24c79948",
+        "approved_at": "2026-10-06T12:00:00+05:30",
+        "created_by_user_id": "b115efd6-20b5-5b73-a79b-925ab4cbcafc",
+        "source_indent_id": null
       },
       {
         "project_id": "PRJ-SBX-2",
         "po_number": "PO-SBX2-010",
         "po_date": "2026-10-01",
-        "vendor_id": "V-005"
+        "vendor_id": "V-005",
+        "po_approval_status": "APPROVED",
+        "approved_by_user_id": "43bab646-4277-50dc-adc6-ac2a24c79948",
+        "approved_at": "2026-10-01T12:00:00+05:30",
+        "created_by_user_id": "b115efd6-20b5-5b73-a79b-925ab4cbcafc",
+        "source_indent_id": null
       }
     ],
     "purchase_order_lines": [

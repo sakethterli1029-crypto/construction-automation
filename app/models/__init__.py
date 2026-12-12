@@ -28,6 +28,7 @@ from app.models.stream7_qaqc import (
     CubeTestReminder, ItpQualityBaseline, PourBatch, QaQcCheck, QaQcStaging,
 )
 
+from app.models.approvals import ApprovalDecision, ApprovalRequest
 from app.models.webhook import WhatsappWebhookEvent
 
 # FK-safe insertion order; one model per public table.
@@ -48,5 +49,7 @@ ALL_MODELS = (
     # commercial / treasury / engineering
     VendorInvoice, SubcontractorAdvance, SitePettyCashExpense, TreasuryTransaction, RaBill, RaBillLine,
     SubcontractorSettlement, SubcontractorSettlementLine, BarBendingSchedule, SurveyCrossSection,
+    # Slice 4B approval inbox
+    ApprovalRequest, ApprovalDecision,
 )
 TABLE_ORDER = tuple(m.TABLE for m in ALL_MODELS)

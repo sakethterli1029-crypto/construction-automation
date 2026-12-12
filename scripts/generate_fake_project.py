@@ -435,7 +435,11 @@ class ProjectBuilder:
     def build_procurement_and_subs(self) -> None:
         s = self.spec
         for po_number, po_date, vendor_id, lines in s["pos"]:
-            self.fx.add(PurchaseOrder(project_id=self.pid, po_number=po_number, po_date=po_date, vendor_id=vendor_id))
+            # Seeded POs are already approved by the Director (deterministic timestamp: noon IST on the PO date).
+            self.fx.add(PurchaseOrder(
+                project_id=self.pid, po_number=po_number, po_date=po_date, vendor_id=vendor_id,
+                po_approval_status="APPROVED", approved_by_user_id=USER_IDS["DIR-01"], created_by_user_id=USER_IDS["BE-01"],
+                approved_at=datetime(po_date.year, po_date.month, po_date.day, 12, 0, tzinfo=IST)))
             for mat, qty, rate in lines:
                 self.fx.add(PurchaseOrderLine(project_id=self.pid, po_number=po_number, material_code=mat,
                                               po_qty=D(qty), po_unit_rate=D(rate)))

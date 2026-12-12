@@ -1,5 +1,5 @@
 """Materials (norms, conversions, ABC/EOQ/ROL params), vendors & POs, subcontractors."""
-from datetime import date
+from datetime import date, datetime
 from typing import Optional
 from uuid import UUID
 
@@ -7,7 +7,7 @@ from pydantic import Field, model_validator
 
 from app.models.common import (
     BaseMaterialUnit, Code, CriticalityPriorityFlag, Days, Factor, FromUnit, Gstin, Money,
-    NormQty, Pct, PositiveQty, Qty, TableModel,
+    NormQty, Pct, PoApprovalStatus, PositiveQty, Qty, TableModel,
 )
 
 
@@ -75,6 +75,18 @@ class PurchaseOrder(TableModel):
     po_number: Code
     po_date: date
     vendor_id: Code
+    po_approval_status: PoApprovalStatus = PoApprovalStatus.PENDING_APPROVAL
+    approved_by_user_id: Optional[UUID] = None
+    approved_at: Optional[datetime] = None
+    created_by_user_id: Optional[UUID] = None
+    source_indent_id: Optional[UUID] = None
+
+    @model_validator(mode="after")
+    def _approval_complete(self):
+        if self.po_approval_status == PoApprovalStatus.APPROVED.value and (
+                self.approved_by_user_id is None or self.approved_at is None):
+            raise ValueError("an APPROVED purchase order needs approved_by_user_id and approved_at")
+        return self
 
 
 class PurchaseOrderLine(TableModel):

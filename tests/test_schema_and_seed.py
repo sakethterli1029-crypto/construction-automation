@@ -39,6 +39,8 @@ EXPECTED_TABLES = {
     "subcontractor_advances", "site_petty_cash_expenses", "treasury_transactions", "ra_bills",
     "ra_bill_lines", "subcontractor_settlements", "subcontractor_settlement_lines",
     "bar_bending_schedules", "survey_cross_sections",
+    # Slice 4B
+    "approval_requests", "approval_decisions",
 }
 # machinery_assets / bank_instruments are entity-level registers (bank_instruments.project_id is optional)
 ENTITY_SCOPED = {"entity_credit_limits", "rate_analysis_recipes", "user_roles", "vendors", "subcontractors",

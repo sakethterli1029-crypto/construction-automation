@@ -160,3 +160,13 @@ def director_gated_ledger_rls(table: str, insert_guard: str) -> List[str]:
         policy(table, "update_director", "UPDATE", using=director, check=director),
     ]
 
+
+
+def approval_queue_rls(table: str) -> List[str]:
+    """Approval inbox / decision log (Slice 4B). Office-role project members may READ; there is no
+    INSERT/UPDATE/DELETE grant at all, so only the backend's service connection writes. Every decision is
+    authorised in Python (app.engine.approvals) and again by the domain triggers on the target table."""
+    office = f"{has_role(OFFICE_ROLES)} AND {MEMBER}"
+    return lock_down(table, ("SELECT",)) + [
+        policy(table, "select_office_member", "SELECT", using=office),
+    ]

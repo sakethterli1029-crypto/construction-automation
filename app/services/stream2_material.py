@@ -187,6 +187,7 @@ def _open_pos(conn, project_id: str, vendor_id: str, material_code: str) -> list
         SELECT l.po_number FROM public.purchase_order_lines l
         JOIN public.purchase_orders po USING (project_id, po_number)
         WHERE l.project_id = %(p)s AND po.vendor_id = %(v)s AND l.material_code = %(m)s
+          AND po.po_approval_status = 'APPROVED'
           AND l.po_qty > COALESCE((SELECT SUM(r.received_qty_base_unit) FROM public.material_receipts r
                                    WHERE r.project_id = l.project_id AND r.po_number = l.po_number
                                      AND r.material_code = l.material_code), 0)
@@ -258,7 +259,8 @@ def create_inward_draft(conn, sender: Sender, project_id: str, parsed: ParsedCha
 
     typed_po = (parsed.po_number or "").strip().upper()
     po = fetch_one(conn, "SELECT po_number, vendor_id FROM public.purchase_orders "
-                         "WHERE project_id = %s AND po_number = %s", (project_id, typed_po)) if typed_po else None
+                         "WHERE project_id = %s AND po_number = %s AND po_approval_status = 'APPROVED'",
+                         (project_id, typed_po)) if typed_po else None
     vendors = _project_vendors(conn, project_id)
     if vendor_id is not None and vendor_id not in {v["vendor_id"] for v in vendors}:
         raise UserError("That vendor is not registered.")

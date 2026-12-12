@@ -21,11 +21,13 @@ from app.models.commercial import VendorInvoice
 
 
 def _match_material(conn, project_id, vendor_id, po_number, challan_no, material_code, qty, rate, amount):
-    po = fetch_one(conn, """SELECT po_qty, po_unit_rate FROM public.purchase_order_lines
-                            WHERE project_id = %s AND po_number = %s AND material_code = %s""",
+    po = fetch_one(conn, """SELECT l.po_qty, l.po_unit_rate FROM public.purchase_order_lines l
+                            JOIN public.purchase_orders p USING (project_id, po_number)
+                            WHERE l.project_id = %s AND l.po_number = %s AND l.material_code = %s
+                              AND p.po_approval_status = 'APPROVED'""",
                    (project_id, po_number, material_code))
     if po is None:
-        raise EngineError(f"PO {po_number} has no line for material {material_code}")
+        raise EngineError(f"PO {po_number} has no approved line for material {material_code}")
     received = fetch_one(conn, """SELECT COALESCE(SUM(received_qty_base_unit), 0) AS qty FROM public.material_receipts
                                   WHERE project_id = %s AND vendor_id = %s AND challan_no = %s
                                     AND material_code = %s""", (project_id, vendor_id, challan_no, material_code))

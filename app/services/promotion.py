@@ -169,7 +169,8 @@ def draft_po_prefill(conn, indent: SiteIndent, as_of) -> dict:
     last = fetch_one(conn, """
         SELECT p.vendor_id, l.po_unit_rate FROM public.purchase_order_lines l
         JOIN public.purchase_orders p USING (project_id, po_number)
-        WHERE l.project_id = %s AND l.material_code = %s ORDER BY p.po_date DESC, p.po_number DESC LIMIT 1""",
+        WHERE l.project_id = %s AND l.material_code = %s AND p.po_approval_status = 'APPROVED'
+        ORDER BY p.po_date DESC, p.po_number DESC LIMIT 1""",
                      (indent.project_id, indent.material_code))
     status = load_stock_status(conn, indent.project_id, indent.material_code, as_of)
     return {"draft_po_id": indent.draft_po_id, "draft_rfq_id": indent.draft_rfq_id,

@@ -185,6 +185,12 @@ class ThreeWayMatchStatus(str, Enum):
     RATE_MISMATCH = "RATE_MISMATCH"
 
 
+class PoApprovalStatus(str, Enum):
+    PENDING_APPROVAL = "PENDING_APPROVAL"
+    APPROVED = "APPROVED"
+    REJECTED = "REJECTED"
+
+
 class InvoiceApprovalStatus(str, Enum):
     PENDING = "PENDING"
     APPROVED = "APPROVED"

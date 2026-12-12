@@ -2172,3 +2172,277 @@ UPDATE alembic_version SET version_num='0012' WHERE alembic_version.version_num 
 
 COMMIT;
 
+BEGIN;
+
+-- Running upgrade 0012 -> 0013
+
+ALTER TABLE public.purchase_orders
+      ADD COLUMN po_approval_status VARCHAR(20) NOT NULL DEFAULT 'PENDING_APPROVAL'
+        CONSTRAINT purchase_orders_approval_status_check
+        CHECK (po_approval_status IN ('PENDING_APPROVAL', 'APPROVED', 'REJECTED')),
+      ADD COLUMN approved_by_user_id UUID NULL REFERENCES public.user_roles(user_id),
+      ADD COLUMN approved_at TIMESTAMPTZ NULL,
+      ADD COLUMN created_by_user_id UUID NULL REFERENCES public.user_roles(user_id),
+      ADD COLUMN source_indent_id UUID NULL REFERENCES public.site_indents(indent_id);
+
+UPDATE public.purchase_orders SET po_approval_status = 'APPROVED', approved_at = created_at;
+
+ALTER TABLE public.purchase_orders ADD CONSTRAINT po_approved_complete CHECK (
+      po_approval_status <> 'APPROVED' OR (approved_by_user_id IS NOT NULL AND approved_at IS NOT NULL)
+    ) NOT VALID;
+
+CREATE INDEX ix_purchase_orders_status ON public.purchase_orders (project_id, po_approval_status);
+
+CREATE OR REPLACE FUNCTION private.require_po_approval_authority()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $fn$
+DECLARE
+  v_uid   uuid := (SELECT auth.uid());
+  v_role  text;
+  v_limit numeric;
+  v_total numeric;
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.po_approval_status <> 'PENDING_APPROVAL' AND v_uid IS NOT NULL THEN
+      RAISE EXCEPTION USING ERRCODE = 'restrict_violation',
+        MESSAGE = 'a purchase order is created as PENDING_APPROVAL; it is approved through the approval gate';
+    END IF;
+    RETURN NEW;
+  END IF;
+
+  IF OLD.po_approval_status <> 'PENDING_APPROVAL' AND NEW.po_approval_status <> OLD.po_approval_status THEN
+    RAISE EXCEPTION USING ERRCODE = 'restrict_violation',
+      MESSAGE = 'a decided purchase order cannot change its approval status';
+  END IF;
+
+  IF OLD.po_approval_status = 'PENDING_APPROVAL' AND NEW.po_approval_status = 'APPROVED' THEN
+    SELECT u.role, u.approval_limit_inr INTO v_role, v_limit
+      FROM public.user_roles u WHERE u.user_id = NEW.approved_by_user_id AND u.is_active;
+    IF v_role IS NULL OR v_role NOT IN ('BILLING_ENGINEER', 'ADMIN', 'DIRECTOR') THEN
+      RAISE EXCEPTION USING ERRCODE = 'restrict_violation',
+        MESSAGE = 'a purchase order is approved only by an active Billing Engineer, Admin or Director';
+    END IF;
+    IF v_uid IS NOT NULL AND NEW.approved_by_user_id <> v_uid THEN
+      RAISE EXCEPTION USING ERRCODE = 'restrict_violation',
+        MESSAGE = 'approved_by_user_id must be the approving user';
+    END IF;
+    SELECT COALESCE(SUM(round(l.po_qty * l.po_unit_rate, 2)), 0) INTO v_total
+      FROM public.purchase_order_lines l WHERE l.project_id = NEW.project_id AND l.po_number = NEW.po_number;
+    IF v_total <= 0 THEN
+      RAISE EXCEPTION USING ERRCODE = 'restrict_violation',
+        MESSAGE = 'a purchase order without lines cannot be approved';
+    END IF;
+    IF v_total > v_limit THEN
+      RAISE EXCEPTION USING ERRCODE = 'restrict_violation',
+        MESSAGE = 'purchase order total exceeds the approver approval_limit_inr: Director approval needed';
+    END IF;
+  END IF;
+  RETURN NEW;
+END
+$fn$;
+
+CREATE OR REPLACE FUNCTION private.lock_approved_po_lines()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $fn$
+BEGIN
+  IF (SELECT auth.uid()) IS NOT NULL AND EXISTS (
+       SELECT 1 FROM public.purchase_orders p
+       WHERE p.project_id = NEW.project_id AND p.po_number = NEW.po_number
+         AND p.po_approval_status <> 'PENDING_APPROVAL') THEN
+    RAISE EXCEPTION USING ERRCODE = 'restrict_violation',
+      MESSAGE = 'the lines of a decided purchase order cannot be changed';
+  END IF;
+  RETURN NEW;
+END
+$fn$;
+
+CREATE OR REPLACE FUNCTION private.require_director_vo_signature()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $fn$
+BEGIN
+  IF TG_OP = 'UPDATE' AND OLD.variation_order_signed_rate IS NOT NULL AND NEW.variation_order_signed_rate IS NULL THEN
+    RAISE EXCEPTION USING ERRCODE = 'restrict_violation',
+      MESSAGE = 'a signed variation order rate cannot be removed';
+  END IF;
+  IF NEW.variation_order_signed_rate IS NOT NULL
+     AND (TG_OP = 'INSERT' OR OLD.variation_order_signed_rate IS DISTINCT FROM NEW.variation_order_signed_rate) THEN
+    IF NOT EXISTS (
+      SELECT 1 FROM public.user_roles u
+      WHERE u.user_id = NEW.signed_by_user_id AND u.role = 'DIRECTOR' AND u.is_active
+    ) THEN
+      RAISE EXCEPTION USING ERRCODE = 'restrict_violation',
+        MESSAGE = 'a variation order rate is signed only by an active DIRECTOR';
+    END IF;
+    IF (SELECT auth.uid()) IS NOT NULL AND NEW.signed_by_user_id <> (SELECT auth.uid()) THEN
+      RAISE EXCEPTION USING ERRCODE = 'restrict_violation',
+        MESSAGE = 'signed_by_user_id must be the signing user';
+    END IF;
+  END IF;
+  RETURN NEW;
+END
+$fn$;
+
+REVOKE ALL ON FUNCTION private.require_po_approval_authority() FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION private.lock_approved_po_lines() FROM PUBLIC;
+
+REVOKE ALL ON FUNCTION private.require_director_vo_signature() FROM PUBLIC;
+
+CREATE TRIGGER trg_purchase_orders_approval BEFORE INSERT OR UPDATE ON public.purchase_orders FOR EACH ROW EXECUTE FUNCTION private.require_po_approval_authority();
+
+CREATE TRIGGER trg_po_lines_lock BEFORE INSERT OR UPDATE ON public.purchase_order_lines FOR EACH ROW EXECUTE FUNCTION private.lock_approved_po_lines();
+
+CREATE TRIGGER trg_variation_orders_director_signature BEFORE INSERT OR UPDATE ON public.variation_orders FOR EACH ROW EXECUTE FUNCTION private.require_director_vo_signature();
+
+CREATE TABLE public.approval_requests (
+      approval_request_id  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      project_id           VARCHAR(40) NOT NULL REFERENCES public.projects(project_id),
+      gate_type            VARCHAR(20) NOT NULL CHECK (gate_type IN (
+                             'EMB_BATCH', 'PURCHASE_ORDER', 'VENDOR_INVOICE', 'VARIATION_ORDER',
+                             'NCR_CLOSURE', 'RA_BILL')),
+      subject_ref          VARCHAR(120) NOT NULL,
+      subject_amount_inr   NUMERIC(15,2) NULL CHECK (subject_amount_inr >= 0),
+      director_only        BOOLEAN NOT NULL DEFAULT false,
+      escalated_to_director BOOLEAN NOT NULL DEFAULT false,
+      thread_id            VARCHAR(80) NOT NULL UNIQUE,
+      status               VARCHAR(10) NOT NULL DEFAULT 'PENDING'
+                           CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED', 'CANCELLED')),
+      payload              JSONB NOT NULL DEFAULT '{}'::jsonb,
+      requested_by_user_id UUID NOT NULL REFERENCES public.user_roles(user_id),
+      decided_by_user_id   UUID NULL REFERENCES public.user_roles(user_id),
+      decided_at           TIMESTAMPTZ NULL,
+      decision_note        TEXT NULL,
+      last_error           TEXT NULL,
+      notified_at          TIMESTAMPTZ NULL,
+      created_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
+      CONSTRAINT approval_requests_decided_complete CHECK (
+        status IN ('PENDING', 'CANCELLED') OR (decided_by_user_id IS NOT NULL AND decided_at IS NOT NULL))
+    );
+
+CREATE UNIQUE INDEX uq_approval_requests_live_subject
+        ON public.approval_requests (gate_type, project_id, subject_ref) WHERE status = 'PENDING';
+
+CREATE INDEX ix_approval_requests_inbox ON public.approval_requests (project_id, status, created_at);
+
+CREATE TABLE public.approval_decisions (
+      decision_id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      approval_request_id  UUID NOT NULL REFERENCES public.approval_requests(approval_request_id),
+      project_id           VARCHAR(40) NOT NULL REFERENCES public.projects(project_id),
+      idempotency_key      VARCHAR(128) NOT NULL UNIQUE,
+      decided_by_user_id   UUID NOT NULL REFERENCES public.user_roles(user_id),
+      decision             VARCHAR(10) NOT NULL CHECK (decision IN ('APPROVE', 'REJECT')),
+      note                 TEXT NULL,
+      request_hash         CHAR(64) NOT NULL,
+      result_status        VARCHAR(10) NOT NULL DEFAULT 'PROCESSING'
+                           CHECK (result_status IN ('PROCESSING', 'APPLIED', 'FAILED')),
+      result_body          JSONB NULL,
+      created_at           TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+
+CREATE INDEX ix_approval_decisions_request ON public.approval_decisions (approval_request_id);
+
+ALTER TABLE public.approval_requests ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON public.approval_requests FROM PUBLIC, anon, authenticated;
+
+GRANT SELECT ON public.approval_requests TO authenticated;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.approval_requests TO service_role;
+
+CREATE POLICY approval_requests_select_office_member ON public.approval_requests AS PERMISSIVE FOR SELECT TO authenticated USING ((SELECT private.has_role(ARRAY['BILLING_ENGINEER', 'ADMIN', 'DIRECTOR']::text[])) AND private.is_project_member(project_id));
+
+ALTER TABLE public.approval_decisions ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON public.approval_decisions FROM PUBLIC, anon, authenticated;
+
+GRANT SELECT ON public.approval_decisions TO authenticated;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.approval_decisions TO service_role;
+
+CREATE POLICY approval_decisions_select_office_member ON public.approval_decisions AS PERMISSIVE FOR SELECT TO authenticated USING ((SELECT private.has_role(ARRAY['BILLING_ENGINEER', 'ADMIN', 'DIRECTOR']::text[])) AND private.is_project_member(project_id));
+
+CREATE SCHEMA langgraph;
+
+REVOKE ALL ON SCHEMA langgraph FROM PUBLIC, anon, authenticated;
+
+CREATE TABLE langgraph.checkpoint_migrations (v INTEGER PRIMARY KEY);
+
+CREATE TABLE langgraph.checkpoints (
+      thread_id TEXT NOT NULL,
+      checkpoint_ns TEXT NOT NULL DEFAULT '',
+      checkpoint_id TEXT NOT NULL,
+      parent_checkpoint_id TEXT,
+      type TEXT,
+      checkpoint JSONB NOT NULL,
+      metadata JSONB NOT NULL DEFAULT '{}',
+      PRIMARY KEY (thread_id, checkpoint_ns, checkpoint_id)
+    );
+
+CREATE TABLE langgraph.checkpoint_blobs (
+      thread_id TEXT NOT NULL,
+      checkpoint_ns TEXT NOT NULL DEFAULT '',
+      channel TEXT NOT NULL,
+      version TEXT NOT NULL,
+      type TEXT NOT NULL,
+      blob BYTEA,
+      PRIMARY KEY (thread_id, checkpoint_ns, channel, version)
+    );
+
+CREATE TABLE langgraph.checkpoint_writes (
+      thread_id TEXT NOT NULL,
+      checkpoint_ns TEXT NOT NULL DEFAULT '',
+      checkpoint_id TEXT NOT NULL,
+      task_id TEXT NOT NULL,
+      idx INTEGER NOT NULL,
+      channel TEXT NOT NULL,
+      type TEXT,
+      blob BYTEA NOT NULL,
+      task_path TEXT NOT NULL DEFAULT '',
+      PRIMARY KEY (thread_id, checkpoint_ns, checkpoint_id, task_id, idx)
+    );
+
+CREATE INDEX checkpoints_thread_id_idx ON langgraph.checkpoints (thread_id);
+
+CREATE INDEX checkpoint_blobs_thread_id_idx ON langgraph.checkpoint_blobs (thread_id);
+
+CREATE INDEX checkpoint_writes_thread_id_idx ON langgraph.checkpoint_writes (thread_id);
+
+INSERT INTO langgraph.checkpoint_migrations (v) SELECT g FROM generate_series(0, 9) AS g;
+
+ALTER TABLE langgraph.checkpoint_migrations ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON langgraph.checkpoint_migrations FROM PUBLIC, anon, authenticated;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON langgraph.checkpoint_migrations TO service_role;
+
+ALTER TABLE langgraph.checkpoints ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON langgraph.checkpoints FROM PUBLIC, anon, authenticated;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON langgraph.checkpoints TO service_role;
+
+ALTER TABLE langgraph.checkpoint_blobs ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON langgraph.checkpoint_blobs FROM PUBLIC, anon, authenticated;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON langgraph.checkpoint_blobs TO service_role;
+
+ALTER TABLE langgraph.checkpoint_writes ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON langgraph.checkpoint_writes FROM PUBLIC, anon, authenticated;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON langgraph.checkpoint_writes TO service_role;
+
+UPDATE alembic_version SET version_num='0013' WHERE alembic_version.version_num = '0012';
+
+COMMIT;
+
