@@ -6,7 +6,7 @@ Field precision mirrors the DDL exactly (NUMERIC(p,s)).
 """
 from decimal import Decimal
 from enum import Enum
-from typing import Annotated, Any, ClassVar, Dict
+from typing import Annotated, Any, ClassVar, Dict, Tuple
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints
 
@@ -37,6 +37,18 @@ NormQty = Annotated[Decimal, _NO_FLOAT, Field(max_digits=15, decimal_places=6, g
 Days = Annotated[Decimal, _NO_FLOAT, Field(max_digits=7, decimal_places=2, ge=0)]
 # GST slab, NUMERIC(6,3)
 GstSlab = Annotated[Decimal, _NO_FLOAT, Field(max_digits=6, decimal_places=3)]
+# Signed variants (RA bill recovery lines / settlements may legitimately be negative)
+SignedMoney = Annotated[Decimal, _NO_FLOAT, Field(max_digits=15, decimal_places=2)]
+SignedQty = Annotated[Decimal, _NO_FLOAT, Field(max_digits=15, decimal_places=3)]
+# Slice 4A: meters, hours, slump, strength, survey levels, bar diameter
+MeterReading = Annotated[Decimal, _NO_FLOAT, Field(max_digits=12, decimal_places=2, ge=0)]
+Hours = Annotated[Decimal, _NO_FLOAT, Field(max_digits=7, decimal_places=2, ge=0)]
+ShiftHours = Annotated[Decimal, _NO_FLOAT, Field(max_digits=7, decimal_places=2, gt=0, le=24)]
+SlumpMm = Annotated[Decimal, _NO_FLOAT, Field(max_digits=7, decimal_places=1, ge=0)]
+Mpa = Annotated[Decimal, _NO_FLOAT, Field(max_digits=6, decimal_places=2, gt=0)]
+SurveyLevel = Annotated[Decimal, _NO_FLOAT, Field(max_digits=10, decimal_places=3)]
+BarDiameterMm = Annotated[Decimal, _NO_FLOAT, Field(max_digits=6, decimal_places=2, gt=0)]
+Headcount = Annotated[int, Field(ge=0)]
 
 Code = Annotated[str, StringConstraints(min_length=1, max_length=40, strip_whitespace=True)]
 UnitStr = Annotated[str, StringConstraints(min_length=1, max_length=20, strip_whitespace=True)]
@@ -108,6 +120,95 @@ class EmbApprovalStatus(str, Enum):
     REJECTED = "REJECTED"
 
 
+class EmploymentType(str, Enum):
+    IN_HOUSE_DAILY_WAGE = "IN_HOUSE_DAILY_WAGE"
+    SUBCONTRACTOR = "SUBCONTRACTOR"
+
+
+class OwnershipType(str, Enum):
+    owned = "owned"
+    rented = "rented"
+
+
+class RentalBillingBasis(str, Enum):
+    HOURLY = "HOURLY"
+    DAILY = "DAILY"
+    MONTHLY = "MONTHLY"
+
+
+class MeterUnit(str, Enum):
+    HOURS = "HOURS"
+    KM = "KM"
+
+
+class UrgencyLevel(str, Enum):
+    NORMAL = "NORMAL"
+    URGENT = "URGENT"
+    CRITICAL = "CRITICAL"
+
+
+class HindranceType(str, Enum):
+    rain = "rain"
+    drawing_delay = "drawing_delay"
+    client_extra = "client_extra"
+    material_shortage = "material_shortage"
+
+
+class ResponsibilityParty(str, Enum):
+    CLIENT = "CLIENT"
+    WEATHER = "WEATHER"
+    CONTRACTOR = "CONTRACTOR"
+    VENDOR = "VENDOR"
+
+
+class PassFailStatus(str, Enum):
+    PASS = "PASS"
+    FAIL = "FAIL"
+
+
+class ReminderStatus(str, Enum):
+    SCHEDULED = "SCHEDULED"
+    SENT = "SENT"
+    RESULT_RECORDED = "RESULT_RECORDED"
+
+
+class InvoiceCategory(str, Enum):
+    MATERIAL = "MATERIAL"
+    RENTAL = "RENTAL"
+    SUBCONTRACTOR = "SUBCONTRACTOR"
+    SERVICE = "SERVICE"
+
+
+class ThreeWayMatchStatus(str, Enum):
+    MATCHED = "MATCHED"
+    QTY_MISMATCH = "QTY_MISMATCH"
+    RATE_MISMATCH = "RATE_MISMATCH"
+
+
+class InvoiceApprovalStatus(str, Enum):
+    PENDING = "PENDING"
+    APPROVED = "APPROVED"
+    REJECTED = "REJECTED"
+
+
+class InstrumentType(str, Enum):
+    BG = "BG"
+    EMD = "EMD"
+    FSD = "FSD"
+
+
+class InstrumentStatus(str, Enum):
+    ACTIVE = "ACTIVE"
+    RELEASED = "RELEASED"
+
+
+class RaBillApprovalStatus(str, Enum):
+    DRAFT = "DRAFT"
+    DIRECTOR_APPROVED = "DIRECTOR_APPROVED"
+    SUBMITTED = "SUBMITTED"
+    CERTIFIED = "CERTIFIED"
+
+
 ALLOWED_GST_SLABS = frozenset(Decimal(x) for x in ("0", "5", "12", "18", "28", "40"))
 
 
@@ -116,6 +217,14 @@ class TableModel(BaseModel):
 
     model_config = ConfigDict(extra="forbid", use_enum_values=True, validate_default=True)
     TABLE: ClassVar[str]
+    # Column names stored as JSONB: wrapped in psycopg's Jsonb adapter on insert.
+    JSONB_FIELDS: ClassVar[Tuple[str, ...]] = ()
 
     def db_row(self) -> Dict[str, Any]:
-        return self.model_dump(mode="python")
+        row = self.model_dump(mode="python")
+        for name in self.JSONB_FIELDS:
+            if row.get(name) is not None:
+                from psycopg.types.json import Jsonb
+
+                row[name] = Jsonb(row[name])
+        return row

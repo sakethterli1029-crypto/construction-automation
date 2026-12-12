@@ -144,3 +144,19 @@ def system_log_rls(table: str) -> List[str]:
         policy(table, "select_sender_or_office", "SELECT",
                using=f"sender_user_id = {CURRENT_UID} OR ({office})"),
     ]
+
+
+def director_gated_ledger_rls(table: str, insert_guard: str) -> List[str]:
+    """Ledgers whose sign-off column is Director-only (VO signed rate, NCR closure).
+
+    Members read; Billing Engineer/Admin/Director INSERT rows that satisfy
+    `insert_guard` (i.e. rows that are NOT yet signed off); only a DIRECTOR
+    member may UPDATE, which is the only way a sign-off can be recorded."""
+    writer = f"{has_role(LEDGER_WRITER_ROLES)} AND {MEMBER} AND {insert_guard}"
+    director = f"{has_role(('DIRECTOR',))} AND {MEMBER}"
+    return lock_down(table, ("SELECT", "INSERT", "UPDATE")) + [
+        policy(table, "select_member", "SELECT", using=MEMBER),
+        policy(table, "insert_unsigned_writer", "INSERT", check=writer),
+        policy(table, "update_director", "UPDATE", using=director, check=director),
+    ]
+

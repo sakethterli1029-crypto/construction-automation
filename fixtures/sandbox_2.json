@@ -1680,6 +1680,26 @@
         "entry_confirmation_status": "PENDING"
       }
     ],
+    "pour_batches": [
+      {
+        "pour_batch_id": "5c98e4a7-4430-558d-913e-0530da021e7f",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "ad510881-edfc-51ed-b8a5-afa3fbcbc5df",
+        "section_id": "SEC-H-FF",
+        "boq_item_code": "RCC-SLB-M25",
+        "pour_date": "2026-10-07",
+        "submitted_by_user_id": "03b42974-1c71-57c5-9447-309504fb6a8b"
+      },
+      {
+        "pour_batch_id": "51e2ca67-2f8b-5a35-bc3a-00be97e4304a",
+        "project_id": "PRJ-SBX-2",
+        "staging_id": "46567db1-f4a3-50cb-adf9-0620f1d4e825",
+        "section_id": "SEC-H-FF",
+        "boq_item_code": "RCC-SLB-M25",
+        "pour_date": "2026-10-21",
+        "submitted_by_user_id": "03b42974-1c71-57c5-9447-309504fb6a8b"
+      }
+    ],
     "emb_entries": [
       {
         "emb_entry_id": "e107b42b-74a5-5344-87ee-7afbcf4dee13",

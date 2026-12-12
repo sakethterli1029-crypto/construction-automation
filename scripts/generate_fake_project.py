@@ -37,7 +37,7 @@ from app.models import (  # noqa: E402
     TABLE_ORDER, CustomSection, CutoverMaterialBaseline, CutoverProjectBaseline,
     CutoverSectionBoqBaseline, CutoverSubcontractorBaseline, EmbEntry, EntityCreditLimit,
     MasterBoqItem, Material, MaterialConsumptionNorm, MaterialInwardStaging, MaterialIssue,
-    MaterialIssueStaging, MaterialReceipt, MaterialUnitConversion, Project, ProjectSubcontractor,
+    MaterialIssueStaging, MaterialReceipt, MaterialUnitConversion, PourBatch, Project, ProjectSubcontractor,
     PurchaseOrder, PurchaseOrderLine, SectionBoqAllocation, Subcontractor, SubcontractorWorkRate,
     UserProjectAssignment, UserRole, Vendor, WbsActivity, WbsDependency, WorkDoneStaging,
 )
@@ -202,6 +202,7 @@ class ProjectBuilder:
         self.wbs_by_section_pkg: Dict[Tuple[str, str], str] = {}
         self.conversions: Dict[str, Dict[str, Decimal]] = {}
         self.opening_exec: Dict[Tuple[str, str], Decimal] = {}
+        self.pours: Dict[str, uuid.UUID] = {}                     # work-done key -> pour_batch_id
 
     # -- helpers ------------------------------------------------------------
     def gps(self) -> str:
@@ -491,6 +492,12 @@ class ProjectBuilder:
             ))
             if state == "STAGING_PENDING":
                 continue
+            if pour is not None:
+                self.pours[e["key"]] = pour
+                self.fx.add(PourBatch(
+                    pour_batch_id=pour, project_id=self.pid, staging_id=staging_id, section_id=sid,
+                    boq_item_code=code, pour_date=e["ts"].astimezone(IST).date(),
+                    submitted_by_user_id=USER_IDS[e["by"]]))
             qty = compute_line_qty(dims["l"], dims["b"], dims["d"], dims["n"])
             signed = qty if e.get("type", "ADD") == "ADD" else -qty
             key = (sid, code)

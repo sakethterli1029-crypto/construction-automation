@@ -31,8 +31,18 @@ EXPECTED_TABLES = {
     "cutover_subcontractor_baseline", "work_done_staging", "emb_entries", "material_inward_staging",
     "material_receipts", "material_issue_staging", "material_issues",
     "whatsapp_webhook_events",
+    # Slice 4A
+    "trade_wage_rates", "machinery_assets", "attendance_staging", "attendance_register",
+    "machinery_log_staging", "machinery_logs", "site_indent_staging", "site_indents",
+    "hindrance_staging", "hindrance_log", "variation_orders", "itp_quality_baselines", "pour_batches",
+    "cube_test_reminders", "qa_qc_staging", "qa_qc_checks", "vendor_invoices", "bank_instruments",
+    "subcontractor_advances", "site_petty_cash_expenses", "treasury_transactions", "ra_bills",
+    "ra_bill_lines", "subcontractor_settlements", "subcontractor_settlement_lines",
+    "bar_bending_schedules", "survey_cross_sections",
 }
-ENTITY_SCOPED = {"entity_credit_limits", "rate_analysis_recipes", "user_roles", "vendors", "subcontractors"}
+# machinery_assets / bank_instruments are entity-level registers (bank_instruments.project_id is optional)
+ENTITY_SCOPED = {"entity_credit_limits", "rate_analysis_recipes", "user_roles", "vendors", "subcontractors",
+                 "machinery_assets", "bank_instruments"}
 SYSTEM_SCOPED = {"whatsapp_webhook_events"}  # webhook log: project unknown until the sender is resolved
 PROJECT_SCOPED = EXPECTED_TABLES - ENTITY_SCOPED - SYSTEM_SCOPED - {"projects"}
 MONEY_COLUMNS = {
@@ -41,12 +51,24 @@ MONEY_COLUMNS = {
     "holding_cost_per_unit_period", "po_unit_rate", "piece_rate", "opening_billed_amount",
     "opening_actual_cost_spent", "opening_locked_retention", "opening_client_advance_balance",
     "opening_subcontractor_advance", "fuel_rate_per_liter", "planned_value_curve",
+    # Slice 4A
+    "standard_daily_wage_rate", "rental_rate", "owned_asset_daily_cost", "invoice_amount", "gst_amount",
+    "vendor_quote_rates", "subcontractor_advance_paid", "site_petty_cash_expense", "bank_receipt_amount",
+    "bank_payment_amount", "cc_od_drawn_amount", "client_advance_received", "retention_released_amount",
+    "variation_order_signed_rate", "gross_payable", "advance_deducted", "net_payable",
+    "current_bill_gross_amount", "cumulative_billed_amount", "retention_deduction", "advance_adjustment",
+    "it_tds_deduction", "gst_tds_deduction", "bocw_cess_deduction", "gst_payable", "net_receivable_amount",
+    "advance_balance_after", "line_amount", "amount", "fuel_liters_per_hour", "fuel_km_per_liter",
 }
 QTY_COLUMNS = {
     "contracted_qty", "section_allocated_qty_ceiling", "opening_executed_qty", "opening_stock_qty",
     "computed_qty", "cumulative_qty", "qty_received", "weighbridge_net_weight", "received_qty_base_unit",
     "qty_issued_or_consumed", "issued_qty_base_unit", "po_qty", "total_project_estimated_qty",
     "count_or_raw_qty", "min_order_qty_moq", "site_storage_capacity_limit",
+    # Slice 4A
+    "standard_fuel_liters_per_hour", "standard_km_per_liter", "diesel_issued_liters", "qty_needed",
+    "qty_needed_base_unit", "variation_executed_qty", "executed_qty", "invoice_qty", "verified_work_qty", "qty",
+    "client_certified_qty", "cut_volume_cum", "fill_volume_cum", "theoretical_steel_weight_kg",
 }
 
 
@@ -569,7 +591,11 @@ class TestSeedIntegrity:
     def test_staging_and_ledger_link_without_orphans(self, conn, project_id):
         p = {"p": project_id}
         for staging, ledger in (("work_done_staging", "emb_entries"), ("material_inward_staging", "material_receipts"),
-                                ("material_issue_staging", "material_issues")):
+                                ("material_issue_staging", "material_issues"),
+                                ("attendance_staging", "attendance_register"),
+                                ("machinery_log_staging", "machinery_logs"),
+                                ("site_indent_staging", "site_indents"), ("hindrance_staging", "hindrance_log"),
+                                ("qa_qc_staging", "qa_qc_checks")):
             confirmed_without_ledger = fetch(conn, f"""
                 SELECT s.staging_id FROM public.{staging} s LEFT JOIN public.{ledger} l USING (staging_id)
                 WHERE s.project_id = %(p)s AND s.entry_confirmation_status = 'CONFIRMED' AND l.staging_id IS NULL""", p)
@@ -577,7 +603,8 @@ class TestSeedIntegrity:
                 SELECT l.staging_id FROM public.{ledger} l JOIN public.{staging} s USING (staging_id)
                 WHERE l.project_id = %(p)s AND s.entry_confirmation_status <> 'CONFIRMED'""", p)
             assert confirmed_without_ledger == [] and ledger_without_confirmed == [], staging
-        for staging in ("work_done_staging", "material_issue_staging"):
+        for staging in ("work_done_staging", "material_issue_staging", "attendance_staging",
+                        "machinery_log_staging", "site_indent_staging", "hindrance_staging", "qa_qc_staging"):
             unresolved_confirmed = fetch(conn, f"""SELECT staging_id FROM public.{staging}
                                                    WHERE project_id = %(p)s AND section_id IS NULL
                                                      AND entry_confirmation_status = 'CONFIRMED'""", p)
