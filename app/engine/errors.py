@@ -33,3 +33,23 @@ class ScheduleCycleError(EngineError):
 
 class UnknownUnitError(EngineError):
     """No unit_conversion_factor registered for the unit."""
+
+
+class ApprovalLimitExceededError(EngineError):
+    """The amount exceeds the approver's approval_limit_inr."""
+
+
+class MismatchUnresolvedError(EngineError):
+    """A 3-way mismatch (QTY_MISMATCH / RATE_MISMATCH) cannot be approved without a resolution."""
+
+
+class UnbalancedVoucherError(EngineError):
+    """Total debits differ from total credits in an accounting voucher."""
+
+
+class BbsWeightMismatchError(EngineError):
+    """theoretical_steel_weight_kg disagrees with bar_diameter_mm, cutting_length_m and bar_count."""
+
+
+class ApprovalNotAuthorizedError(EngineError):
+    """The approver's role may not perform this approval."""

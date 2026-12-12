@@ -60,3 +60,17 @@ def fuel_efficiency(
         anomaly = anomaly or raw < standard - pct_of(standard, tolerance_pct)
         kmpl = q2(raw)
     return FuelEfficiency(meter_unit, delta, lph, kmpl, anomaly)
+
+
+def meter_continuity(previous_end_meter_reading: Optional[Decimal], start_meter_reading: Decimal) -> Decimal:
+    """A new log may not start below the asset's last confirmed end reading (a rolled-back
+    or mistyped meter). Returns the un-logged gap (>= 0) between the two readings."""
+    require_non_negative("start_meter_reading", start_meter_reading)
+    if previous_end_meter_reading is None:
+        return ZERO
+    require_non_negative("previous_end_meter_reading", previous_end_meter_reading)
+    if start_meter_reading < previous_end_meter_reading:
+        raise MeterRollbackError(
+            f"start_meter_reading {start_meter_reading} < previous end_meter_reading {previous_end_meter_reading}"
+        )
+    return start_meter_reading - previous_end_meter_reading
