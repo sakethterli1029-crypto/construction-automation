@@ -52,6 +52,9 @@ class Settings:
     supabase_media_bucket: str
     signed_url_ttl_seconds: int
     gemini_fallback_model: str = "gemini-3.5-flash-lite"
+    supabase_anon_key: str = ""
+    supabase_jwt_secret: str = ""        # legacy HS256 projects only; newer projects verify through the JWKS
+    job_runner_token: str = ""
 
 
 def get_settings() -> Settings:
@@ -68,4 +71,7 @@ def get_settings() -> Settings:
         supabase_service_role_key=get_env("SUPABASE_SERVICE_ROLE_KEY"),
         supabase_media_bucket=get_env("SUPABASE_MEDIA_BUCKET", "site-media"),
         signed_url_ttl_seconds=int(get_env("SIGNED_URL_TTL_SECONDS", "300")),
+        supabase_anon_key=get_env("SUPABASE_ANON_KEY"),
+        supabase_jwt_secret=get_env("SUPABASE_JWT_SECRET"),
+        job_runner_token=get_env("JOB_RUNNER_TOKEN"),
     )
