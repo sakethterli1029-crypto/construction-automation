@@ -34,8 +34,10 @@ class HttpWhatsAppClient:
 
     def _send(self, to: str, payload: dict) -> None:
         body = {"messaging_product": "whatsapp", "to": to.lstrip("+"), **payload}
+        # Short on purpose: approval notices go out one by one inside the job / API request that opens a gate, so an
+        # unreachable Meta endpoint must not hold that request for 30 s per approver (the notice is retried later).
         resp = httpx.post(f"{self._base}/{self._phone_number_id}/messages", headers=self._headers,
-                          json=body, timeout=30)
+                          json=body, timeout=httpx.Timeout(10.0, connect=5.0))
         if resp.is_error:  # Meta explains the failure only in the body
             log.error("WhatsApp send failed: HTTP %s %s", resp.status_code, resp.text)
         resp.raise_for_status()
