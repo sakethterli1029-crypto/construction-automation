@@ -55,6 +55,7 @@ class Settings:
     supabase_anon_key: str = ""
     supabase_jwt_secret: str = ""        # legacy HS256 projects only; newer projects verify through the JWKS
     job_runner_token: str = ""
+    supabase_jwks_json: str = ""         # optional pinned copy of {SUPABASE_URL}/auth/v1/.well-known/jwks.json
 
 
 def get_settings() -> Settings:
@@ -74,4 +75,5 @@ def get_settings() -> Settings:
         supabase_anon_key=get_env("SUPABASE_ANON_KEY"),
         supabase_jwt_secret=get_env("SUPABASE_JWT_SECRET"),
         job_runner_token=get_env("JOB_RUNNER_TOKEN"),
+        supabase_jwks_json=get_env("SUPABASE_JWKS_JSON"),
     )

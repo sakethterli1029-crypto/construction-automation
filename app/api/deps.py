@@ -1,11 +1,15 @@
 """Request-scoped dependencies: shared context, Supabase JWT verification and the acting user."""
 import json
+import logging
+import threading
+import time
 from dataclasses import dataclass
 from decimal import Decimal
 from functools import lru_cache
-from typing import Callable, Iterator, Optional
+from typing import Callable, Dict, Iterator, Optional
 from uuid import UUID
 
+import httpx
 import jwt
 from fastapi import Depends, Header, HTTPException, Request
 
@@ -17,6 +21,8 @@ from app.integrations.storage import MediaStorage, SupabaseStorage
 from app.services.actors import MASTER_EDITOR_ROLES, OFFICE_ROLES, Actor, load_actor
 from app.workflows.gates import GateService
 from app.workflows.runtime import get_gate_service
+
+log = logging.getLogger(__name__)
 
 
 @dataclass
@@ -56,9 +62,63 @@ async def json_body(request: Request) -> dict:
 # ---------------------------------------------------------------------------
 # Supabase JWT
 # ---------------------------------------------------------------------------
-@lru_cache(maxsize=4)
-def _jwks_client(url: str) -> jwt.PyJWKClient:
-    return jwt.PyJWKClient(f"{url}/auth/v1/.well-known/jwks.json", cache_keys=True, lifespan=3600)
+JWKS_TTL_SECONDS = 3600
+JWKS_RETRY_SECONDS = 30            # an unknown key id may mean a key rotation: refetch, but not on every request
+_jwks_lock = threading.Lock()
+_jwks_cache: Dict[str, dict] = {}
+
+
+class KeyServerUnavailable(Exception):
+    """The signing keys could not be loaded (network problem), which is not the caller's fault."""
+
+
+def _fetch_jwks(url: str) -> dict:
+    """Fetched with httpx (the same client /auth/login uses), not urllib, which some networks reset on TLS."""
+    try:
+        resp = httpx.get(f"{url}/auth/v1/.well-known/jwks.json", timeout=10)
+        resp.raise_for_status()
+        data = resp.json()
+    except (httpx.HTTPError, ValueError) as exc:
+        raise KeyServerUnavailable(f"could not load the JWKS: {type(exc).__name__}") from exc
+    if not isinstance(data, dict) or not data.get("keys"):
+        raise KeyServerUnavailable("the JWKS response has no keys")
+    return data
+
+
+def _jwks(settings: Settings, kid: Optional[str], now: Optional[float] = None) -> jwt.PyJWKSet:
+    """Key set for verification: SUPABASE_JWKS_JSON from .env if set (no network), else a cached httpx fetch that is
+    refreshed hourly and once more (rate limited) when a token names a key id we do not have."""
+    if settings.supabase_jwks_json:
+        try:
+            return jwt.PyJWKSet.from_dict(json.loads(settings.supabase_jwks_json))
+        except (ValueError, jwt.PyJWTError) as exc:
+            raise jwt.InvalidTokenError("SUPABASE_JWKS_JSON is not a valid key set") from exc
+    now = time.monotonic() if now is None else now
+    with _jwks_lock:
+        entry = _jwks_cache.get(settings.supabase_url)
+        stale = entry is None or now - entry["at"] > JWKS_TTL_SECONDS
+        unknown = (entry is not None and kid is not None and kid not in entry["kids"]
+                   and now - entry["at"] > JWKS_RETRY_SECONDS)
+        if stale or unknown:
+            data = _fetch_jwks(settings.supabase_url)
+            keyset = jwt.PyJWKSet.from_dict(data)
+            entry = {"at": now, "set": keyset, "kids": {k.key_id for k in keyset.keys}}
+            _jwks_cache[settings.supabase_url] = entry
+        return entry["set"]
+
+
+def _signing_key(token: str, settings: Settings):
+    kid = jwt.get_unverified_header(token).get("kid")
+    keyset = _jwks(settings, kid)
+    keys = keyset.keys
+    if kid is not None:
+        for k in keys:
+            if k.key_id == kid:
+                return k.key
+        raise jwt.InvalidTokenError("unknown signing key")
+    if len(keys) == 1:
+        return keys[0].key
+    raise jwt.InvalidTokenError("token has no key id")
 
 
 def verify_token(token: str, settings: Settings) -> UUID:
@@ -70,15 +130,18 @@ def verify_token(token: str, settings: Settings) -> UUID:
                 raise jwt.InvalidTokenError("HS256 tokens are not accepted by this deployment")
             key = settings.supabase_jwt_secret
         elif alg in ("ES256", "RS256", "EdDSA"):
-            if not settings.supabase_url:
+            if not settings.supabase_url and not settings.supabase_jwks_json:
                 raise jwt.InvalidTokenError("no JWKS configured")
-            key = _jwks_client(settings.supabase_url).get_signing_key_from_jwt(token).key
+            key = _signing_key(token, settings)
         else:
             raise jwt.InvalidTokenError("unsupported algorithm")
         options = {"require": ["exp", "sub"]}
         claims = jwt.decode(token, key, algorithms=[alg], audience="authenticated", options=options,
                             issuer=f"{settings.supabase_url}/auth/v1" if settings.supabase_url else None)
         return UUID(str(claims["sub"]))
+    except KeyServerUnavailable:
+        log.exception("JWKS unavailable")
+        raise HTTPException(503, "cannot verify the sign-in token right now (key server unreachable); try again")
     except (jwt.PyJWTError, ValueError):
         raise HTTPException(401, "invalid or expired token", headers={"WWW-Authenticate": "Bearer"})
 
