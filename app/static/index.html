@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Construction Operations Dashboard</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <section id="login" hidden>
+    <form id="login-form" class="card narrow">
+      <h1>Construction Operations</h1>
+      <p class="muted">Sign in with your office account (Billing Engineer, Admin or Director).</p>
+      <label>Email <input name="email" type="email" autocomplete="username" required></label>
+      <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="primary" type="submit">Sign in</button>
+      <p id="login-error" class="error" role="alert"></p>
+    </form>
+  </section>
+
+  <div id="app" hidden>
+    <header class="topbar">
+      <strong>Construction Operations</strong>
+      <label class="inline">Project <select id="project"></select></label>
+      <label class="inline">As of <input id="as-of" type="date"></label>
+      <span class="spacer"></span>
+      <span id="whoami" class="muted"></span>
+      <button id="logout" type="button">Sign out</button>
+    </header>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="inbox" class="active">Approval Inbox <span id="inbox-count" class="badge"></span></button>
+      <button role="tab" data-tab="health">Project Health &amp; S-Curves</button>
+      <button role="tab" data-tab="stock">Stock &amp; Wastage</button>
+      <button role="tab" data-tab="treasury">Treasury &amp; Commercial</button>
+      <button role="tab" data-tab="entry">Data Entry &amp; Uploads</button>
+    </nav>
+    <main>
+      <div id="toast" role="status" aria-live="polite"></div>
+      <section id="tab-inbox" class="tabpanel"></section>
+      <section id="tab-health" class="tabpanel" hidden></section>
+      <section id="tab-stock" class="tabpanel" hidden></section>
+      <section id="tab-treasury" class="tabpanel" hidden></section>
+      <section id="tab-entry" class="tabpanel" hidden></section>
+    </main>
+  </div>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
