@@ -62,6 +62,7 @@ async def json_body(request: Request) -> dict:
 # ---------------------------------------------------------------------------
 # Supabase JWT
 # ---------------------------------------------------------------------------
+IAT_SKEW_SECONDS = 300           # tolerated clock difference between Supabase and this server
 JWKS_TTL_SECONDS = 3600
 JWKS_RETRY_SECONDS = 30            # an unknown key id may mean a key rotation: refetch, but not on every request
 _jwks_lock = threading.Lock()
@@ -135,14 +136,20 @@ def verify_token(token: str, settings: Settings) -> UUID:
             key = _signing_key(token, settings)
         else:
             raise jwt.InvalidTokenError("unsupported algorithm")
-        options = {"require": ["exp", "sub"]}
+        # `iat` is checked below with a clock-skew allowance: a server or laptop clock a second or two behind
+        # Supabase's would otherwise reject a token the moment it is issued. `exp` stays strict.
+        options = {"require": ["exp", "sub"], "verify_iat": False}
         claims = jwt.decode(token, key, algorithms=[alg], audience="authenticated", options=options,
                             issuer=f"{settings.supabase_url}/auth/v1" if settings.supabase_url else None)
+        issued = claims.get("iat")
+        if isinstance(issued, (int, float)) and issued > time.time() + IAT_SKEW_SECONDS:
+            raise jwt.InvalidIssuedAtError("token was issued too far in the future")
         return UUID(str(claims["sub"]))
     except KeyServerUnavailable:
         log.exception("JWKS unavailable")
         raise HTTPException(503, "cannot verify the sign-in token right now (key server unreachable); try again")
-    except (jwt.PyJWTError, ValueError):
+    except (jwt.PyJWTError, ValueError) as exc:
+        log.warning("bearer token rejected: %s: %s", type(exc).__name__, exc)       # the reason, never the token
         raise HTTPException(401, "invalid or expired token", headers={"WWW-Authenticate": "Bearer"})
 
 

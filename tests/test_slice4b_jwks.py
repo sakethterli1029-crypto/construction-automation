@@ -135,3 +135,30 @@ def test_hs256_still_needs_a_configured_secret():
     with pytest.raises(HTTPException) as e:
         deps.verify_token(forged, s)
     assert e.value.status_code == 401
+
+
+def test_a_token_issued_a_moment_in_the_future_by_clock_skew_is_accepted(monkeypatch):
+    """Login then /api/me straight away, with this server's clock a couple of seconds behind Supabase's."""
+    private, jwk = make_key("k1")
+    user = uuid.uuid4()
+    skewed = token(private, "k1", user, iat=int(time.time()) + 3)
+    assert deps.verify_token(skewed, settings({"keys": [jwk]})) == user
+
+
+def test_a_token_issued_far_in_the_future_or_already_expired_is_still_refused():
+    private, jwk = make_key("k1")
+    s = settings({"keys": [jwk]})
+    for bad in (token(private, "k1", iat=int(time.time()) + deps.IAT_SKEW_SECONDS + 60),
+                token(private, "k1", exp_in=-5, iat=int(time.time()) - 600)):
+        with pytest.raises(HTTPException) as e:
+            deps.verify_token(bad, s)
+        assert e.value.status_code == 401
+
+
+def test_the_rejection_reason_is_logged_without_the_token(caplog):
+    private, jwk = make_key("k1")
+    bad = token(private, "k1", exp_in=-5)
+    with caplog.at_level("WARNING"), pytest.raises(HTTPException):
+        deps.verify_token(bad, settings({"keys": [jwk]}))
+    assert any("ExpiredSignatureError" in r.getMessage() for r in caplog.records)
+    assert all(bad not in r.getMessage() for r in caplog.records)
