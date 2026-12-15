@@ -846,3 +846,88 @@ class TestInternalJobs:
         object.__setattr__(ctx.settings, "job_runner_token", "")
         assert api.client.post("/internal/jobs/cube_reminders", headers={"X-Job-Token": ""}).status_code == 401
 
+
+# =========================================================================
+# RA bill: line-by-line eMB reconciliation and the client PDF / Excel export
+# =========================================================================
+class TestRaBillReconciliationAndExport:
+    def _draft(self, api, no="RA-REC-1"):
+        from app.services.ra_bills import draft_ra_bill
+        return draft_ra_bill(api.conn, USER_IDS["BE-01"], SBX2, AS_OF, no)
+
+    def _recon(self, api, no, user="BE-01"):
+        return api.client.get(f"/api/projects/{SBX2}/ra-bills/{no}/reconciliation", headers=H(user))
+
+    def test_included_rows_reconcile_with_the_bill_and_each_row_is_identifiable(self, api):
+        bill = self._draft(api)
+        r = self._recon(api, bill.ra_bill_no)
+        assert r.status_code == 200, r.text
+        body = r.json()
+        assert body["included"] and all(x["emb_entry_id"] and x["boq_item_code"] and x["unit_rate"] for x in body["included"])
+        assert D(body["included_total_amount"]) == sum((D(x["amount_exact"]) for x in body["included"]), D("0")).quantize(D("0.01"))
+        assert D(body["included_total_amount"]) == sum((D(i["included_amount"]) for i in body["by_item"]), D("0"))
+        earlier = fetch_one(api.conn, "SELECT count(*) n FROM public.ra_bills WHERE project_id = %s AND ra_bill_no <> %s",
+                            (SBX2, bill.ra_bill_no))["n"]
+        if earlier == 0:                                    # first bill: the rows ARE the bill
+            assert all(i["matches"] for i in body["by_item"])
+            assert D(body["included_total_amount"]) == bill.current_bill_gross_amount
+
+    def test_a_hold_billing_row_is_listed_as_held_with_a_reason_and_not_billed(self, api):
+        victim = fetch_one(api.conn, """SELECT e.emb_entry_id FROM public.emb_entries e
+                                        WHERE e.project_id = %s AND e.billing_engineer_emb_approval = 'APPROVED'
+                                          AND e.billing_hold_status = 'READY' AND e.entry_type = 'ADD'
+                                        ORDER BY e."timestamp" DESC LIMIT 1""", (SBX2,))["emb_entry_id"]
+        api.conn.execute("UPDATE public.emb_entries SET billing_hold_status = 'HOLD_BILLING' WHERE emb_entry_id = %s",
+                         (victim,))
+        bill = self._draft(api, "RA-REC-2")
+        body = self._recon(api, bill.ra_bill_no).json()
+        held = {h["emb_entry_id"]: h for h in body["held"]}
+        assert str(victim) in held and held[str(victim)]["reason"]
+        assert str(victim) not in {x["emb_entry_id"] for x in body["included"]}
+        assert D(body["held_total_amount"]) > 0
+
+    def test_work_done_not_yet_approved_into_emb_is_counted(self, api):
+        body = self._recon(api, self._draft(api, "RA-REC-3").ra_bill_no).json()["not_in_emb"]
+        direct = fetch_all(api.conn, """SELECT s.entry_confirmation_status st FROM public.work_done_staging s
+                                        LEFT JOIN public.emb_entries e ON e.staging_id = s.staging_id
+                                        WHERE s.project_id = %s AND s.entry_confirmation_status IN ('PENDING','CONFIRMED')
+                                          AND COALESCE(e.billing_engineer_emb_approval, 'NONE') <> 'APPROVED'""", (SBX2,))
+        assert body["total_count"] == len(direct)
+        assert body["pending_count"] == sum(1 for d in direct if d["st"] == "PENDING")
+        assert body["confirmed_count"] == sum(1 for d in direct if d["st"] == "CONFIRMED")
+
+    def test_reconciliation_is_read_only_and_needs_an_office_role(self, api):
+        bill = self._draft(api, "RA-REC-4")
+        before = fetch_one(api.conn, "SELECT count(*) n FROM public.ra_bills WHERE project_id = %s", (SBX2,))["n"]
+        assert self._recon(api, bill.ra_bill_no, "SK-01").status_code == 403
+        assert self._recon(api, "RA-NOPE").status_code == 404
+        assert self._recon(api, bill.ra_bill_no, "DIR-01").status_code == 200
+        assert fetch_one(api.conn, "SELECT count(*) n FROM public.ra_bills WHERE project_id = %s", (SBX2,))["n"] == before
+
+    def test_pdf_and_excel_exports_carry_the_abstract_and_mark_a_draft(self, api):
+        from io import BytesIO
+        from openpyxl import load_workbook
+        bill = self._draft(api, "RA-REC-5")
+        base = f"/api/projects/{SBX2}/ra-bills/{bill.ra_bill_no}/export"
+        pdf = api.client.get(f"{base}?fmt=pdf", headers=H("BE-01"))
+        assert pdf.status_code == 200 and pdf.headers["content-type"] == "application/pdf"
+        assert pdf.content.startswith(b"%PDF-") and "RA-REC-5_DRAFT.pdf" in pdf.headers["content-disposition"]
+        xl = api.client.get(f"{base}?fmt=xlsx", headers=H("BE-01"))
+        assert xl.status_code == 200 and "RA-REC-5_DRAFT.xlsx" in xl.headers["content-disposition"]
+        wb = load_workbook(BytesIO(xl.content))
+        assert wb.sheetnames == ["Abstract", "eMB Summary", "Measurement Book"]
+        facts = {r[0]: r[1] for r in wb["Abstract"].iter_rows(values_only=True) if r[0]}
+        assert D(str(facts["Current bill gross amount"])) == bill.current_bill_gross_amount
+        assert D(str(facts["Net receivable amount"])) == bill.net_receivable_amount
+        # previous cumulative respects the opening billed amount of the cutover baseline (SBX2 is a cutover project)
+        opening = fetch_one(api.conn, "SELECT opening_billed_amount FROM public.cutover_project_baseline "
+                                      "WHERE project_id = %s", (SBX2,))["opening_billed_amount"]
+        assert D(str(facts["Opening billed amount (before cutover, inside the previous cumulative)"])) == opening
+        assert D(str(facts["Previous cumulative billed amount"])) >= opening
+
+    def test_export_validation_and_roles(self, api):
+        bill = self._draft(api, "RA-REC-6")
+        base = f"/api/projects/{SBX2}/ra-bills/{bill.ra_bill_no}/export"
+        assert api.client.get(f"{base}?fmt=docx", headers=H("BE-01")).status_code == 422
+        assert api.client.get(f"{base}?fmt=pdf", headers=H("SK-01")).status_code == 403
+        assert api.client.get(f"/api/projects/{SBX2}/ra-bills/RA-NOPE/export?fmt=pdf", headers=H("BE-01")).status_code == 404

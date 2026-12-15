@@ -42,3 +42,10 @@ def test_the_ui_does_no_money_arithmetic():
         if js.name in ("charts.js", "treasury.js", "health.js"):
             continue
         assert "parseFloat" not in js.read_text(encoding="utf-8"), js.name
+
+
+def test_treasury_tab_wires_the_ra_bill_downloads_and_the_reconciliation_view():
+    js = (STATIC_DIR / "js" / "treasury.js").read_text(encoding="utf-8")
+    assert "Download RA Bill (PDF)" in js and "Download RA Bill (Excel)" in js
+    assert "/export?fmt=" in js and "/reconciliation" in js and "HOLD_BILLING" in js and "Not yet in eMB" in js
+    assert "DRAFT" in js            # drafts are labelled; the server adds the watermark

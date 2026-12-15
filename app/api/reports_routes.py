@@ -10,7 +10,7 @@ from app.api.deps import ApiContext, db, get_context, project_actor
 from app.api.serialize import ok
 from app.db import acting_as, fetch_all, fetch_one
 from app.engine.decimal_utils import IST
-from app.services import accounting_export, dashboard
+from app.services import accounting_export, dashboard, ra_bill_export, ra_bill_report
 from app.services.actors import Actor
 from app.services.eot import build_eot_dossier
 
@@ -89,6 +89,29 @@ def ra_bill(project_id: str, ra_bill_no: str, actor: Actor = Depends(project_act
     return ok({**bill, "lines": lines})
 
 
+@router.get("/ra-bills/{ra_bill_no}/reconciliation")
+def ra_bill_reconciliation(project_id: str, ra_bill_no: str, actor: Actor = Depends(project_actor),
+                           conn=Depends(db)):
+    """Line-by-line eMB reconciliation: included rows, HOLD_BILLING rows with reasons, work not yet in eMB."""
+    with acting_as(conn, actor.user_id):
+        r = ra_bill_report.load_ra_bill_report(conn, project_id, ra_bill_no)
+    return ok({"project_id": project_id, "ra_bill_no": ra_bill_no, "status": r["bill"]["ra_bill_approval_status"],
+               "as_of": r["bill"]["as_of"], "window": r["window"], "included": r["included"],
+               "included_total_amount": r["included_total_amount"], "by_item": r["by_item"], "held": r["held"],
+               "held_total_amount": r["held_total_amount"], "not_in_emb": r["not_in_emb"]})
+
+
+@router.get("/ra-bills/{ra_bill_no}/export")
+def export_ra_bill(project_id: str, ra_bill_no: str, fmt: str = Query("pdf", pattern="^(pdf|xlsx)$"),
+                   actor: Actor = Depends(project_actor), conn=Depends(db)):
+    """Client-ready RA bill (PDF or Excel). DRAFT bills are watermarked DRAFT."""
+    with acting_as(conn, actor.user_id):
+        report = ra_bill_report.load_ra_bill_report(conn, project_id, ra_bill_no)
+    body = ra_bill_export.build_pdf(report) if fmt == "pdf" else ra_bill_export.build_xlsx(report)
+    return Response(body, media_type=EXPORT_MEDIA[fmt], headers={
+        "Content-Disposition": f'attachment; filename="{ra_bill_export.filename(report, fmt)}"'})
+
+
 @router.get("/settlements")
 def settlements(project_id: str, actor: Actor = Depends(project_actor), conn=Depends(db)):
     with acting_as(conn, actor.user_id):
@@ -105,6 +128,8 @@ def export_eot(project_id: str, period_start: date = Query(alias="from"), period
     return ok(dossier)
 
 
+EXPORT_MEDIA = {"pdf": "application/pdf",
+                "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}
 MEDIA = {"csv": ("text/csv", "csv"), "json": ("application/json", "json"), "tally": ("application/xml", "xml")}
 
 
