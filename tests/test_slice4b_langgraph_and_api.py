@@ -764,6 +764,67 @@ class TestStagingApprovals:
         assert r.status_code == 200 and "ncr_approval_request_id" not in r.json()
 
 
+def _stage_issue(conn, status, qty="120", unit="BAGS"):
+    from app.models.stream2_material import MaterialIssueStaging
+    m = MaterialIssueStaging(project_id=SBX1, submitted_by_user_id=USER_IDS["SK-01"], material_code="M-OPC53",
+                             section_name="BLOCK-A-GF", section_id="SEC-A-GF", qty_issued_or_consumed=D(qty),
+                             unit=unit, timestamp=datetime.now(timezone.utc), entry_confirmation_status=status)
+    insert_model(conn, m)
+    return m.staging_id
+
+
+def _stage_inward(conn, status, challan):
+    from app.models.stream2_material import MaterialInwardStaging
+    vendor = fetch_all(conn, """SELECT v.vendor_id FROM public.vendors v JOIN public.projects p
+                                ON p.entity_or_division_id = v.entity_or_division_id
+                                WHERE p.project_id = %s ORDER BY v.vendor_id""", (SBX1,))[0]["vendor_id"]
+    m = MaterialInwardStaging(project_id=SBX1, submitted_by_user_id=USER_IDS["SK-01"], challan_no=challan,
+                              vendor_id=vendor, material_code="M-OPC53", qty_received=D("50"), unit="BAGS",
+                              delivery_timestamp=datetime.now(timezone.utc), entry_confirmation_status=status)
+    insert_model(conn, m)
+    return m.staging_id
+
+
+class TestStagingApprovalInbox:
+    """CONFIRMED material issue / inward entries are listed for one-click approval by BE, Admin and Director."""
+
+    def _listed(self, api, user):
+        r = api.client.get(f"/api/projects/{SBX1}/staging-approvals", headers=H(user))
+        assert r.status_code == 200, r.text
+        return {i["staging_id"]: i for i in r.json()}
+
+    @pytest.mark.parametrize("user", ["BE-01", "ADM-01", "DIR-01"])
+    def test_confirmed_entries_are_listed_pending_ones_are_not(self, api, user):
+        issue = _stage_issue(api.conn, "CONFIRMED")
+        inward = _stage_inward(api.conn, "CONFIRMED", "CH-INBOX-1")
+        pending = _stage_issue(api.conn, "PENDING", qty="5")
+        listed = self._listed(api, user)
+        assert str(pending) not in listed
+        assert listed[str(issue)]["stream"] == "MI"
+        assert listed[str(issue)]["details"]["quantity_in_base_unit"] == "120.000 BAGS"
+        assert listed[str(inward)]["stream"] == "IN" and listed[str(inward)]["details"]["challan_no"] == "CH-INBOX-1"
+
+    def test_director_approves_an_issue_and_it_leaves_the_inbox_with_a_ledger_row(self, api):
+        sid = _stage_issue(api.conn, "CONFIRMED")
+        r = api.client.post(f"/api/projects/{SBX1}/staging/MI/{sid}/approve", headers=H("DIR-01"))
+        assert r.status_code == 200 and r.json()["approved"] is True
+        ledger = fetch_one(api.conn, "SELECT issued_qty_base_unit FROM public.material_issues WHERE staging_id = %s", (sid,))
+        assert ledger["issued_qty_base_unit"] == D("120.000")
+        assert str(sid) not in self._listed(api, "DIR-01")
+        assert api.client.post(f"/api/projects/{SBX1}/staging/MI/{sid}/approve", headers=H("DIR-01")).status_code >= 400
+
+    def test_director_approves_an_inward_receipt(self, api):
+        sid = _stage_inward(api.conn, "CONFIRMED", "CH-INBOX-2")
+        assert api.client.post(f"/api/projects/{SBX1}/staging/IN/{sid}/approve", headers=H("DIR-01")).status_code == 200
+        assert fetch_one(api.conn, "SELECT 1 FROM public.material_receipts WHERE staging_id = %s", (sid,))
+        assert str(sid) not in self._listed(api, "DIR-01")
+
+    def test_field_roles_cannot_list_or_approve(self, api):
+        sid = _stage_issue(api.conn, "CONFIRMED")
+        assert api.client.get(f"/api/projects/{SBX1}/staging-approvals", headers=H("SK-01")).status_code == 403
+        assert api.client.post(f"/api/projects/{SBX1}/staging/MI/{sid}/approve", headers=H("SK-01")).status_code == 403
+
+
 # =========================================================================
 # Scheduler trigger
 # =========================================================================
@@ -784,3 +845,4 @@ class TestInternalJobs:
         ctx = api.client.app.dependency_overrides[get_context]()
         object.__setattr__(ctx.settings, "job_runner_token", "")
         assert api.client.post("/internal/jobs/cube_reminders", headers={"X-Job-Token": ""}).status_code == 401
+

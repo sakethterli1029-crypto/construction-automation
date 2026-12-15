@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.api.deps import ApiContext, db, get_context, json_body, office_actor, project_actor
 from app.api.serialize import ok
 from app.db import fetch_one
-from app.services import promotion
+from app.services import promotion, staging_inbox
 from app.services.actors import Actor
 from app.workflows.gates import Forbidden, NotFound
 
@@ -62,6 +62,12 @@ def decide(request_id: UUID, body: dict = Depends(json_body), idempotency_key: O
     d = DecisionBody.model_validate(body)
     result = ctx.gates.decide(request_id, actor, d.decision, d.note, d.overrides, idempotency_key)
     return ok(result)
+
+
+@router.get("/projects/{project_id}/staging-approvals")
+def staging_approvals(project_id: str, actor: Actor = Depends(project_actor), conn=Depends(db)):
+    """CONFIRMED material issue / inward entries awaiting a one-click approval (Billing Engineer, Admin or Director)."""
+    return ok(staging_inbox.list_staging_approvals(conn, project_id))
 
 
 @router.post("/projects/{project_id}/staging/{stream}/{staging_id}/approve")
