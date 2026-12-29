@@ -29,6 +29,7 @@
     </header>
     <nav class="tabs" role="tablist">
       <button role="tab" data-tab="inbox" class="active">Approval Inbox <span id="inbox-count" class="badge"></span></button>
+      <button role="tab" data-tab="capture">Field Capture &amp; Audit</button>
       <button role="tab" data-tab="health">Project Health &amp; S-Curves</button>
       <button role="tab" data-tab="stock">Stock &amp; Wastage</button>
       <button role="tab" data-tab="treasury">Treasury &amp; Commercial</button>
@@ -37,6 +38,7 @@
     <main>
       <div id="toast" role="status" aria-live="polite"></div>
       <section id="tab-inbox" class="tabpanel"></section>
+      <section id="tab-capture" class="tabpanel" hidden></section>
       <section id="tab-health" class="tabpanel" hidden></section>
       <section id="tab-stock" class="tabpanel" hidden></section>
       <section id="tab-treasury" class="tabpanel" hidden></section>

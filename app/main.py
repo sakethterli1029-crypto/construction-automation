@@ -8,7 +8,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.base import BaseHTTPMiddleware
 
-from app.api import approvals_routes, auth_routes, entry_routes, internal_routes, reports_routes, uploads_routes
+from app.api import approvals_routes, auth_routes, capture_routes, entry_routes, internal_routes, reports_routes, uploads_routes
 from app.api.errors import register_handlers
 from app.config import get_env, get_settings
 from app.jobs.scheduler import JobContext, Scheduler
@@ -65,7 +65,7 @@ def create_app() -> FastAPI:
     app.add_middleware(SecurityHeaders, img_origin=storage_origin)
     register_handlers(app)
     app.include_router(whatsapp_router)
-    for module in (auth_routes, approvals_routes, reports_routes, entry_routes, uploads_routes, internal_routes):
+    for module in (auth_routes, approvals_routes, capture_routes, reports_routes, entry_routes, uploads_routes, internal_routes):
         app.include_router(module.router)
 
     @app.get("/health")

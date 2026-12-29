@@ -114,6 +114,7 @@ class ParsedQaQc(BaseModel):
     cube_test_age_days: Optional[str] = None
     compressive_strength_mpa: Optional[str] = None
     checklist: List[ParsedChecklistItem] = Field(default_factory=list)
+    field_confidences: List[FieldConfidence] = Field(default_factory=list)   # display only, never used in a calculation
 
 
 class ParsedMessage(BaseModel):

@@ -1,4 +1,5 @@
 import { api, ApiError, session, setExpiredHandler } from "./api.js";
+import { renderCapture } from "./capture.js";
 import { renderEntry } from "./entry.js";
 import { renderHealth } from "./health.js";
 import { renderInbox } from "./inbox.js";
@@ -6,7 +7,7 @@ import { renderStock } from "./stock.js";
 import { renderTreasury } from "./treasury.js";
 import { clear, h, toast } from "./util.js";
 
-const RENDER = { inbox: renderInbox, health: renderHealth, stock: renderStock, treasury: renderTreasury, entry: renderEntry };
+const RENDER = { inbox: renderInbox, capture: renderCapture, health: renderHealth, stock: renderStock, treasury: renderTreasury, entry: renderEntry };
 const ctx = { project: "", asOf: new Date().toISOString().slice(0, 10), tab: "inbox" };
 const $ = (id) => document.getElementById(id);
 
